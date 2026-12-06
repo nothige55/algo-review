@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>알고리즘 시험 복습</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<style>
+:root{--bg:#f7f8fa;--card:#fff;--line:#dfe3e8;--text:#1d2630;--muted:#667385;--accent:#2d6a8e;--accent-bg:#e8f1f6;--ok:#1f8a4c;--ok-bg:#e6f5ec;--ng:#c62f2f;--ng-bg:#fdeceb}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 Pretendard,system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+header{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
+header .in{max-width:1000px;margin:0 auto;padding:0 16px;display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+header .logo{font-weight:700;margin-right:16px;padding:12px 0;color:var(--text)}
+header a.nav{padding:12px 10px;color:var(--muted);border-bottom:2px solid transparent}
+header a.nav.on{color:var(--accent);border-color:var(--accent)}
+main{max-width:1000px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:24px 0 10px}h3{font-size:15px;margin:0 0 6px}
+.muted{color:var(--muted)}.small{font-size:13px}
+.cimg{margin:8px 0}.cimg img{width:100%;max-width:760px;height:auto;border:1px solid #e5e7eb;border-radius:8px;background:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
+a.pcard{display:block;color:var(--text);text-decoration:none}a.pcard:hover{border-color:var(--accent)}
+.pcard .no{color:var(--muted);font-size:12px}.pcard .t{font-weight:600}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;background:var(--accent-bg);color:var(--accent);margin-right:4px}
+.tag.ok{background:var(--ok-bg);color:var(--ok)}.tag.ng{background:var(--ng-bg);color:var(--ng)}.tag.none{background:#eef0f3;color:var(--muted)}
+.bar{height:8px;background:#e6e9ee;border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--accent)}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:14px 0 16px;flex-wrap:wrap}
+.tabs a{padding:8px 14px;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs a.on{color:var(--accent);border-color:var(--accent);font-weight:600}
+.pn{display:flex;justify-content:space-between;margin-top:24px;gap:8px}
+button{font:inherit;font-size:14px;padding:5px 12px;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:6px;cursor:pointer}
+button:hover{border-color:var(--accent);color:var(--accent)}
+button.pri{background:var(--accent);border-color:var(--accent);color:#fff}button.pri:hover{opacity:.9;color:#fff}
+button.okb:hover{border-color:var(--ok);color:var(--ok)}button.ngb:hover{border-color:var(--ng);color:var(--ng)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+dl.sum dt{font-weight:600;color:var(--accent);margin-top:14px}dl.sum dd{margin:2px 0 0}
+dl.sum ul{margin:2px 0;padding-left:20px}
+/* concept / pseudo */
+.ccard{margin-bottom:12px}.step{margin:6px 0;padding:10px 14px}
+pre.ex{padding:10px 12px;white-space:pre-wrap}
+ol.stp{margin:6px 0;padding-left:22px}
+main.wide{max-width:1400px}
+.cwrap{display:block}.cwrap>div{min-width:0}
+.pseudo{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin-bottom:12px}
+.pseudo>summary{cursor:pointer;font-weight:600}
+.pseudo .sm{margin:8px 0;font-size:14px}
+.pline{display:flex;font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap}
+.pline .n{flex:none;width:2.2em;text-align:right;margin-right:10px;color:var(--muted);user-select:none}
+.cwrap.hidep .pseudo{display:none}
+@media(min-width:1000px){
+  .cwrap.two{display:grid;grid-template-columns:38% 1fr;gap:16px;align-items:start}
+  .cwrap.two.hidep{grid-template-columns:1fr}
+  .pseudo{position:sticky;top:60px;max-height:calc(100vh - 76px);overflow:auto;margin-bottom:0}
+}
+/* code */
+.codeflow{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--card)}
+.codeflow .CodeMirror{height:auto;font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:transparent}
+.codeflow .ro .CodeMirror{background:#fafbfc}
+.blank{border-left:4px solid var(--accent);background:var(--accent-bg);padding:8px 12px;margin:0}
+.blank.ok{border-color:var(--ok);background:var(--ok-bg)}.blank.ng{border-color:var(--ng);background:var(--ng-bg)}
+.blank .lab{font-size:13px;font-weight:600;margin-bottom:4px}
+.blank .ed .CodeMirror{border:1px solid var(--line);border-radius:6px;background:#fff;min-height:36px}
+.res{margin:6px 0;font-size:14px}.res.ok{color:var(--ok)}.res.ng{color:var(--ng)}.res ul{margin:2px 0;padding-left:20px}
+.cmpcols{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+pre.cmp{margin:0;padding:6px 0;background:#fff;border:1px solid var(--line);border-radius:6px;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow:auto}
+pre.cmp span{display:block;padding:0 10px;min-height:1.5em;white-space:pre}pre.cmp span.d{background:#fff1c9}
+@media(max-width:700px){.cmpcols{grid-template-columns:1fr!important}}
+.cmpcols h4{margin:0 0 4px;font-size:13px;color:var(--muted)}
+.mcard .CodeMirror{height:auto;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;border:1px solid var(--line);border-radius:6px;margin-top:8px}
+.mcard{margin-bottom:10px}.mcard .sig{font:13px ui-monospace,Menlo,Consolas,monospace;color:var(--accent)}
+input.q,textarea.q{width:100%;font:14px ui-monospace,Menlo,Consolas,monospace;padding:8px;border:1px solid var(--line);border-radius:6px}
+.qcode .CodeMirror{height:auto;border:1px solid var(--line);border-radius:6px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace}
+ul.rv{list-style:none;padding:0;margin:0}ul.rv li{padding:8px 0;border-bottom:1px solid var(--line)}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <a class="logo" href="#/">알고리즘 복습</a>
+  <a class="nav" data-n="home" href="#/">홈</a>
+  <a class="nav" data-n="concepts" href="#/c">개념</a>
+  <a class="nav" data-n="methods" href="#/methods">자바 메서드</a>
+  <a class="nav" data-n="review" href="#/review">복습 목록</a>
+</div></header>
+<main id="app"></main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/clike/clike.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="methods.js"></script>
+<script src="data.js"></script>
+<script src="concepts.js"></script>
+<script>
+/* ============ 순수 함수 (채점) ============ */
+// shortcut: 문자열 리터럴 안의 // 도 주석으로 지움, 문제되면 토크나이저로 교체
+function stripComments(s){return String(s).replace(/\/\*[\s\S]*?\*\//g,'').replace(/\/\/.*$/gm,'');}
+function normalize(s){return stripComments(s).replace(/\s+/g,'');}
+function gradeBlank(blank,userCode){
+  const n=normalize(userCode),hints=[];
+  for(const c of blank.checks){let ok=false;try{ok=new RegExp(c.re).test(n);}catch(e){ok=false;}if(!ok)hints.push(c.hint);}
+  return {ok:hints.length===0,hints};
+}
+function gradeQuiz(q,input){
+  if(q.type==='write'){
+    const f=s=>s.replace(/\s+/g,'').replace(/;$/,'');
+    const a=f(String(input));return q.answers.some(x=>f(x)===a);
+  }
+  const f=s=>String(s).trim().replace(/\s+/g,' ');
+  return q.answers.some(x=>f(x)===f(input));
+}
+function lineDiff(mine,ans){
+  const nl=l=>l.replace(/\s+/g,'');
+  const ml=mine.replace(/\n+$/,'').split('\n'),al=ans.replace(/\n+$/,'').split('\n');
+  const ms=new Set(ml.map(nl)),as=new Set(al.map(nl));
+  return {mine:ml.map(t=>({t,d:nl(t)!==''&&!as.has(nl(t))})),ans:al.map(t=>({t,d:nl(t)!==''&&!ms.has(nl(t))}))};
+}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+/* ============ 셀프체크 ============ */
+function selfCheck(P){
+  let fail=0;const t=(c,m)=>{if(!c){fail++;console.error('셀프체크 실패:',m);}};
+  t(normalize('a // x\n b /* y */ c')==='abc','주석·공백 제거');
+  const b={checks:[{re:'count\\+\\+',hint:'h1'},{re:'K%=A',hint:'h2'}]};
+  t(gradeBlank(b,'count ++; K %= A;').ok,'정답 통과');
+  t(!gradeBlank(b,'').ok&&gradeBlank(b,'').hints.length===2,'빈 답 오답');
+  t(gradeBlank(b,'// count++\nK%=A').hints.length===1,'주석 안 코드는 무시');
+  t(gradeQuiz({type:'write',answers:['pq.poll()']},'pq . poll();'),'quiz write ; 무시');
+  t(gradeQuiz({type:'output',answers:['7 3']},' 7   3\n'),'quiz output 공백');
+  t(!gradeQuiz({type:'output',answers:['7 3']},'73'),'quiz output 오답');
+  P.forEach(p=>p.code.forEach(s=>{if(s.type!=='blank')return;
+    if(!gradeBlank(s,s.answer).ok)console.warn('모범답안이 자기 checks 실패:',p.id,s.id);
+    if(gradeBlank(s,'').ok)console.warn('빈 답이 통과함:',p.id,s.id);}));
+  C().forEach(c=>(c.problems||[]).forEach(id=>{if(!findP(id))console.warn('개념의 문항 id 없음:',c.id,id);}));
+  console.log(fail?('셀프체크 실패 '+fail+'건'):'셀프체크 통과');
+}
+
+/* ============ 상태 ============ */
+const KEY='algo-review-v1';
+let S={results:{},lastSeen:{}};
+try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.results)S=j;if(!S.lastSeen)S.lastSeen={};}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
+const setRes=(k,v)=>{S.results[k]=v;save();};
+const isOk=v=>v==='ok'||v==='self-ok';
+const isNg=v=>v==='ng'||v==='self-ng';
+const STATUS={ok:['정답','ok'],'self-ok':['맞음(자기 채점)','ok'],ng:['오답','ng'],'self-ng':['틀림(자기 채점)','ng']};
+
+/* ============ DOM 도우미 ============ */
+function h(tag,attrs,...kids){
+  const e=document.createElement(tag);
+  for(const k in attrs||{}){const v=attrs[k];
+    if(k==='class')e.className=v;else if(k.slice(0,2)==='on')e.addEventListener(k.slice(2),v);
+    else if(v!==false&&v!=null)e.setAttribute(k,v);}
+  for(const c of kids.flat(9)){if(c==null||c===false)continue;e.append(c.nodeType?c:document.createTextNode(c));}
+  return e;
+}
+let mounts=[];
+const cmBase={mode:'text/x-java',indentUnit:4,tabSize:4,smartIndent:true,autoCloseBrackets:true,matchBrackets:true,lineNumbers:false,viewportMargin:Infinity};
+const tabKeys={
+  Tab:cm=>cm.somethingSelected()?cm.execCommand('indentMore'):cm.replaceSelection('    ','end'),
+  'Shift-Tab':cm=>cm.execCommand('indentLess')};
+function roCM(host,text){
+  mounts.push(()=>{if(!window.CodeMirror){host.append(h('pre',null,text));return;}
+    CodeMirror(host,Object.assign({},cmBase,{value:text,readOnly:true}));});
+}
+const P=()=>window.PROBLEMS||[];
+const findP=id=>P().find(p=>p.id===id);
+const blanksOf=p=>p.code.filter(s=>s.type==='blank');
+
+/* ============ 홈 ============ */
+const C=()=>window.CONCEPTS||[];
+const findC=id=>C().find(c=>c.id===id);
+const conceptsOf=pid=>C().filter(c=>(c.problems||[]).indexOf(pid)>=0);
+function pcard(p){
+  const bl=blanksOf(p),bo=bl.filter(b=>isOk(S.results[p.id+':'+b.id])).length;
+  return h('a',{class:'card pcard',href:'#/p/'+p.id},
+    h('div',{class:'no'},'No.'+p.no+(p.source==='slide'?' · 슬라이드 기반':'')),
+    h('div',{class:'t'},p.title),
+    h('div',{style:'margin:4px 0'},h('span',{class:'tag'},p.topic)),
+    h('div',{class:'small'},h('span',{class:'tag '+(bl.length&&bo===bl.length?'ok':'none')},'빈칸 '+bo+'/'+bl.length)));
+}
+function viewHome(){
+  let total=0,done=0;
+  P().forEach(p=>{const bl=blanksOf(p);total+=bl.length;done+=bl.filter(b=>isOk(S.results[p.id+':'+b.id])).length;});
+  const pct=total?Math.round(done/total*100):0;
+  const root=h('div',null,
+    h('h1',null,'알고리즘 시험 복습'),
+    h('div',{class:'muted small'},'제외: 회의실 배정, 다익스트라, 세그먼트 트리, LCA2'),
+    h('div',{class:'card',style:'margin:14px 0'},
+      h('div',{class:'row',style:'justify-content:space-between'},h('b',null,'전체 진행률'),h('span',null,done+' / '+total+' ('+pct+'%)')),
+      h('div',{class:'bar',style:'margin-top:6px'},h('i',{style:'width:'+pct+'%'})),
+      h('div',{class:'muted small',style:'margin-top:6px'},'빈칸 정답(자기 채점 포함) 기준'),
+      h('div',{class:'muted small',style:'margin-top:2px'},'학습 흐름: 개념 정리 → 문제 요약 → 슈도코드 보며 코드 작성')));
+  if(!P().length)root.append(h('p',null,'문항 데이터가 없습니다.'));
+  // 개념 소유: 문항은 처음 나오는 개념 아래에만
+  const owned={},used={};
+  C().forEach(c=>{owned[c.id]=[];(c.problems||[]).forEach(pid=>{const p=findP(pid);if(p&&!used[pid]){used[pid]=1;owned[c.id].push(p);}});});
+  const rest=P().filter(p=>!used[p.id]);
+  const weeks=[...new Set(P().map(p=>p.week).concat(C().map(c=>c.week)))].sort((a,b)=>a-b);
+  weeks.forEach(w=>{
+    root.append(h('h2',null,w+'주차'));
+    C().filter(c=>c.week===w).forEach(c=>{
+      root.append(h('div',{class:'card ccard'},
+        h('div',{class:'row',style:'justify-content:space-between'},h('div',null,h('b',null,c.title),h('div',{class:'muted small'},c.oneLine)),
+          h('a',{href:'#/c/'+c.id},h('button',null,'개념 보기')))),
+        h('div',{class:'grid',style:'margin-bottom:6px'},owned[c.id].map(pcard)));
+    });
+    const r=rest.filter(p=>p.week===w);
+    if(r.length)root.append(h('div',{class:'grid'},r.map(pcard)));
+  });
+  return root;
+}
+
+/* ============ 개념 ============ */
+function viewConcepts(){
+  return h('div',null,h('h1',null,'개념'),h('p',{class:'muted small'},'알고리즘별 개념 정리입니다. 먼저 읽고 문제를 푸세요.'),
+    h('div',{class:'grid'},C().map(c=>h('a',{class:'card pcard',href:'#/c/'+c.id},
+      h('div',{class:'no'},c.week+'주차 · 문항 '+(c.problems||[]).length+'개'),h('div',{class:'t'},c.title),h('div',{class:'muted small'},c.oneLine)))));
+}
+function viewConcept(id){
+  const i=C().findIndex(c=>c.id===id),c=C()[i];
+  if(!c)return null;
+  const ul=a=>h('ul',null,(a||[]).map(x=>h('li',null,x)));
+  const sec=(t,b)=>b?h('div',null,h('h2',null,t),b):null;
+  const tpl=h('div',{class:'codeflow'});roCM(tpl,String(c.template||'').replace(/\n+$/,''));
+  const prev=C()[i-1],next=C()[i+1];
+  return h('div',null,
+    h('div',{class:'muted small'},c.week+'주차'),h('h1',null,c.title),
+    h('div',{class:'card',style:'margin:10px 0'},c.oneLine),
+    sec('정의·특징',ul(c.definition)),
+    sec('필요한 자료구조',ul(c.structures)),
+    sec('동작 단계',h('div',null,(c.steps||[]).map((s,k)=>h('div',{class:'card step'},h('b',null,(k+1)+'. '+s.title),h('div',null,s.desc))))),
+    c.image?sec('그림',h('figure',{class:'cimg'},h('img',{src:c.image.src,alt:c.image.caption,loading:'lazy'}),h('figcaption',{class:'muted small'},c.image.caption))):null,
+    c.example?sec('예시',h('pre',{class:'cmp ex'},c.example)):null,
+    sec('시간복잡도',h('div',null,c.complexity)),
+    c.template?sec('핵심 코드 뼈대',tpl):null,
+    sec('이럴 때 떠올리기',ul(c.whenToUse)),
+    sec('주의점',ul(c.pitfalls)),
+    c.compare?sec('비교',h('div',null,c.compare)):null,
+    sec('이 개념 문제 풀기',h('div',{class:'row'},(c.problems||[]).map(pid=>{const p=findP(pid);return p?h('a',{href:'#/p/'+pid},h('button',null,'No.'+p.no+' '+p.title)):null;}))),
+    h('div',{class:'pn'},
+      prev?h('a',{href:'#/c/'+prev.id},'← '+prev.title):h('span'),
+      next?h('a',{href:'#/c/'+next.id},next.title+' →'):h('span')));
+}
+
+/* ============ 문항 ============ */
+function viewProblem(id,tab){
+  const i=P().findIndex(p=>p.id===id),p=P()[i];
+  if(!p)return null;
+  S.lastSeen[id]=new Date().toISOString();save();
+  const prev=P()[i-1],next=P()[i+1];
+  const tabs=(C().length?[['concept','개념']]:[]).concat([['summary','문제'],['write','수도코드 보며 작성'],['blank','빈칸 채우기']]);
+  if(tab==='code')tab='blank';
+  if(!tabs.some(t=>t[0]===tab))tab=tabs[0][0];
+  const body=tab==='write'?viewWrite(p):tab==='blank'?viewBlank(p):tab==='concept'?viewConceptTab(p):viewSummary(p);
+  return h('div',null,
+    h('div',{class:'muted small'},p.week+'주차 · '+p.topic+' · '+p.className),
+    h('h1',null,'No.'+p.no+' '+p.title+' ',p.source==='slide'?h('span',{class:'tag none'},'교수 코드 없음 · 슬라이드 기반 모범답안'):null),
+    h('div',{class:'tabs'},tabs.map(([k,l])=>h('a',{class:k===tab?'on':'',href:'#/p/'+id+'/'+k},l))),
+    body,
+    h('div',{class:'pn'},
+      prev?h('a',{href:'#/p/'+prev.id+'/'+tab},'← '+prev.no+' '+prev.title):h('span'),
+      next?h('a',{href:'#/p/'+next.id+'/'+tab},next.no+' '+next.title+' →'):h('span')));
+}
+function viewConceptTab(p){
+  const cs=conceptsOf(p.id);
+  if(!cs.length)return h('p',{class:'muted'},'연결된 개념이 없습니다.');
+  return h('div',null,cs.map(c=>{
+    const lines=String(c.template||'').replace(/\n+$/,'').split('\n'),cut=lines.length>25;
+    const tpl=h('div',{class:'codeflow'});roCM(tpl,(cut?lines.slice(0,25).concat(['// ... (이하 생략)']):lines).join('\n'));
+    return h('div',{class:'card',style:'margin-bottom:12px'},
+      h('div',{class:'row',style:'justify-content:space-between'},h('h3',{style:'margin:0'},c.title),h('a',{href:'#/c/'+c.id},'개념 페이지 전체 보기 →')),
+      h('div',{style:'margin:6px 0'},c.oneLine),
+      h('ol',{class:'stp'},(c.steps||[]).map(s=>h('li',null,h('b',null,s.title),' ',s.desc))),
+      c.template?tpl:null);
+  }),h('div',{class:'row'},h('a',{href:'#/p/'+p.id+'/summary'},h('button',{class:'pri'},'문제 보기 →'))));
+}
+function viewSummary(p){
+  const s=p.summary||{},li=a=>h('ul',null,(a||[]).map(x=>h('li',null,x)));
+  return h('div',{class:'card'},h('dl',{class:'sum',style:'margin:0'},
+    h('dt',{style:'margin-top:0'},'문제'),h('dd',null,s.problem),
+    h('dt',null,'입출력'),h('dd',null,s.io),
+    h('dt',null,'문제 분석'),h('dd',null,li(s.analysis)),
+    h('dt',null,'손으로 풀기'),h('dd',null,li(s.handSolve)),
+    h('dt',null,'시간복잡도'),h('dd',null,s.complexity),
+    h('dt',null,'주의점'),h('dd',null,li(s.pitfalls))));
+}
+
+/* ---- 코드 빈칸 ---- */
+function pseudoLayout(p,right,note){
+  const HK='algo-pseudo-hide';let hide=false;try{hide=localStorage.getItem(HK)==='1';}catch(e){}
+  const sm=p.summary||{};
+  const panel=h('details',{class:'pseudo',open:''},h('summary',null,'슈도코드 (슬라이드 3단계)'),
+    h('details',{class:'sm'},h('summary',{class:'small muted',style:'cursor:pointer'},'문제 요약 보기'),
+      h('div',{style:'margin-top:6px'},sm.problem),h('div',{class:'muted',style:'margin-top:4px'},sm.io)),
+    h('div',{style:'margin-top:8px'},(p.pseudo||[]).map((l,k)=>h('div',{class:'pline'},h('span',{class:'n'},k+1),h('span',{style:'padding-left:'+(l.indent*22)+'px'},l.text)))));
+  const wrap=h('div',{class:'cwrap two'+(hide?' hidep':'')},panel,right);
+  const tg=h('button',{onclick:()=>{hide=!hide;wrap.classList.toggle('hidep',hide);tg.textContent=hide?'슈도코드 보이기':'슈도코드 숨기기';try{localStorage.setItem(HK,hide?'1':'0');}catch(e){}}},hide?'슈도코드 보이기':'슈도코드 숨기기');
+  return h('div',null,h('div',{class:'row',style:'margin-bottom:10px'},tg,h('span',{class:'muted small'},note)),wrap);
+}
+/* ---- 빈칸 채우기 ---- */
+function viewBlank(p){
+  const regs=[];
+  const flow=h('div',{class:'codeflow'});
+  p.code.forEach(seg=>{
+    if(seg.type==='code'){
+      const text=seg.text.replace(/\n+$/,'');if(!text.trim())return;
+      const host=h('div',{class:'ro'});flow.append(host);roCM(host,text);
+    }else flow.append(blankView(p,seg,regs));
+  });
+  const all=h('div',{class:'res'});
+  return h('div',null,h('div',{class:'muted small',style:'margin-bottom:10px'},'파란 칸에 코드를 채우세요. 주석과 공백은 채점에서 무시되고, 변수명은 스켈레톤과 같아야 합니다.'),flow,
+    h('div',{class:'row',style:'margin-top:12px'},
+      h('button',{class:'pri',onclick:()=>{let ok=0;regs.forEach(r=>{if(r.grade())ok++;});
+        all.className='res '+(ok===regs.length?'ok':'ng');all.textContent=ok+' / '+regs.length+' 빈칸 정답';}},'전체 채점'),all));
+}
+/* ---- 수도코드 보며 작성 ---- */
+const writeShell=p=>'import java.io.*;\nimport java.util.*;\n\npublic class '+p.className+' {\n    public static void main(String[] args) throws IOException {\n        \n    }\n}\n';
+const fullAnswer=p=>p.code.map(s=>s.type==='blank'?s.answer:s.text).join('');
+function gradeWrite(p,code){
+  const bad=blanksOf(p).map(b=>({b,r:gradeBlank(b,code)})).filter(x=>!x.r.ok);
+  return {ok:bad.length===0,pass:blanksOf(p).length-bad.length,total:blanksOf(p).length,bad};
+}
+function showDiff(cmp,mine,ans,onMark){
+  const d=lineDiff(mine,ans);
+  const col=(t,a)=>h('div',null,h('h4',null,t),h('pre',{class:'cmp'},a.map(l=>h('span',{class:l.d?'d':''},l.t||' '))));
+  cmp.replaceChildren(h('div',{class:'cmpcols'},col('내 답',d.mine),col('모범 답안',d.ans)),
+    h('div',{class:'muted small',style:'margin-top:4px'},'노란 줄은 공백을 무시하고 비교했을 때 상대편에 없는 줄입니다. 실제로 맞게 썼다면 직접 표시하세요.'),
+    h('div',{class:'row',style:'margin-top:6px'},
+      h('button',{class:'okb',onclick:()=>onMark('self-ok')},'내가 맞음 ○'),
+      h('button',{class:'ngb',onclick:()=>onMark('self-ng')},'틀림 ✗')));
+}
+function viewWrite(p){
+  const key=p.id+':write',SK='algo-write-'+p.id;
+  const host=h('div',{class:'ed',style:'min-height:420px'}),res=h('div',{class:'res'}),cmp=h('div');
+  const status=h('span',{class:'tag none'},'미풀이');
+  let cm=null,shown=false,timer=null;
+  const val=()=>cm?cm.getValue():'';
+  function paint(){const v=S.results[key],st=STATUS[v];status.className='tag '+(st?st[1]:'none');status.textContent=st?st[0]:'미풀이';}
+  const saveCode=()=>{try{localStorage.setItem(SK,val());}catch(e){}};
+  const right=h('div',null,h('div',{class:'blank'},h('div',{class:'lab'},'전체 코드 ',status),host,res,
+    h('div',{class:'row'},
+      h('button',{class:'pri',onclick:()=>{
+        const r=gradeWrite(p,val());setRes(key,r.ok?'ok':'ng');paint();
+        res.className='res '+(r.ok?'ok':'ng');
+        res.replaceChildren(r.pass+' / '+r.total+' 핵심 로직 통과'+(r.ok?' - 정답입니다.':''),
+          r.ok?'':h('ul',null,r.bad.map(x=>h('li',null,'['+x.b.id+'] '+x.b.label,h('ul',null,x.r.hints.map(t=>h('li',null,t)))))));}},'채점'),
+      h('button',{onclick:()=>{shown=!shown;cmp.replaceChildren();if(shown)showDiff(cmp,val(),fullAnswer(p),v=>{setRes(key,v);paint();});}},'모범 답안 보기'),
+      h('button',{onclick:()=>{if(cm&&confirm('작성한 코드를 지우고 처음부터 시작할까요?')){cm.setValue(writeShell(p));cm.setCursor({line:5,ch:8});saveCode();}}},'처음부터')),cmp));
+  mounts.push(()=>{
+    if(!window.CodeMirror)return;
+    let init=writeShell(p),restored=false;try{const v=localStorage.getItem(SK);if(v!=null){init=v;restored=true;}}catch(e){}
+    cm=CodeMirror(host,Object.assign({},cmBase,{value:init,extraKeys:tabKeys}));
+    cm.getWrapperElement().style.minHeight='420px';
+    if(!restored)cm.setCursor({line:5,ch:8});
+    cm.on('change',()=>{clearTimeout(timer);timer=setTimeout(saveCode,400);});
+  });
+  paint();
+  return pseudoLayout(p,right,'슈도코드를 보며 main 안에 전체 로직을 직접 작성하세요. 핵심 로직이 들어 있는지 규칙으로 채점하며, 변수명은 슈도코드·모범 답안과 같게 쓰는 게 안전합니다.');
+}
+function blankView(p,b,regs){
+  const key=p.id+':'+b.id;
+  const status=h('span',{class:'tag none'},'미풀이');
+  const host=h('div',{class:'ed'}),res=h('div',{class:'res'}),cmp=h('div');
+  const box=h('div',{class:'blank'},h('div',{class:'lab'},'['+b.id+'] '+b.label+' ',status),host,res,
+    h('div',{class:'row'},
+      h('button',{onclick:()=>grade()},'채점'),
+      h('button',{onclick:()=>toggle()},'정답 보기')),cmp);
+  let cm=null,shown=false;
+  function paint(){
+    const v=S.results[key],st=STATUS[v];
+    status.className='tag '+(st?st[1]:'none');status.textContent=st?st[0]:'미풀이';
+    box.className='blank'+(isOk(v)?' ok':isNg(v)?' ng':'');
+  }
+  const val=()=>cm?cm.getValue():'';
+  function grade(){
+    const r=gradeBlank(b,val());setRes(key,r.ok?'ok':'ng');paint();
+    res.className='res '+(r.ok?'ok':'ng');res.replaceChildren(...(r.ok?['정답입니다.']:['틀렸습니다.',h('ul',null,r.hints.map(x=>h('li',null,x)))]));
+    return r.ok;
+  }
+  function toggle(){
+    shown=!shown;cmp.replaceChildren();if(!shown)return;
+    showDiff(cmp,val(),b.answer,v=>{setRes(key,v);paint();});
+  }
+  mounts.push(()=>{
+    if(!window.CodeMirror){cm=null;return;}
+    cm=CodeMirror(host,Object.assign({},cmBase,{value:' '.repeat(b.indent||0),extraKeys:tabKeys}));
+    cm.setCursor({line:0,ch:(b.indent||0)});
+  });
+  regs.push({grade});paint();
+  return box;
+}
+
+/* ============ 메서드 ============ */
+const mrKey=(m,i)=>'m:'+m.id+':'+i;
+function viewMethods(){
+  const root=h('div'),M=window.METHODS||[];
+  const nq=M.reduce((a,m)=>a+m.quiz.length,0);
+  root.append(h('h1',null,'자바 메서드'),
+    h('div',{class:'row',style:'margin:8px 0 16px'},h('a',{class:'btnlink',href:'#/methods/quiz'},h('button',{class:'pri'},'퀴즈 모드 ('+nq+'문제)'))));
+  const cats=[];M.forEach(m=>{if(cats.indexOf(m.cat)<0)cats.push(m.cat);});
+  cats.forEach(c=>{
+    root.append(h('h2',null,c));
+    M.filter(m=>m.cat===c).forEach(m=>{
+      const ex=h('div');roCM(ex,m.example);
+      root.append(h('div',{class:'card mcard',id:'m-'+m.id},
+        h('h3',null,m.name),h('div',{class:'sig'},m.sig),h('div',{style:'margin-top:4px'},m.desc),ex,
+        h('div',{class:'small muted',style:'margin-top:8px'},'쓰이는 문항: ',
+          (m.usedIn||[]).map((id,k)=>{const p=findP(id);return [k?', ':'',h('a',{href:'#/p/'+id+'/summary'},p?('No.'+p.no+' '+p.title):id)];}))));
+    });
+  });
+  return root;
+}
+let QZ=null; // {list:[[m,idx]],pos,ok,done:[]}
+function startQuiz(list){QZ={list,pos:0,ok:0,answered:false};}
+function viewQuiz(){
+  const root=h('div'),back=h('a',{href:'#/methods'},'← 메서드 목록');
+  if(!QZ||!QZ.list.length){return h('div',null,back,h('p',null,'퀴즈가 없습니다.'));}
+  function draw(){
+    if(QZ.pos>=QZ.list.length){
+      root.replaceChildren(back,h('h1',{style:'margin-top:8px'},'퀴즈 끝'),h('p',null,QZ.list.length+'문제 중 '+QZ.ok+'문제 정답'),
+        h('div',{class:'row'},h('button',{class:'pri',onclick:()=>{startQuiz(shuffle(allQuiz()));draw();}},'다시 풀기'),h('a',{href:'#/review'},'복습 목록 보기')));
+      return;
+    }
+    mounts=[];
+    const [m,idx]=QZ.list[QZ.pos],q=m.quiz[idx];
+    const inp=q.type==='write'?h('input',{class:'q',type:'text',autocomplete:'off',spellcheck:'false'}):h('textarea',{class:'q',rows:'2',spellcheck:'false'});
+    const out=h('div',{class:'res'}),btn=h('button',{class:'pri'},'채점');
+    const submit=()=>{
+      if(QZ.answered){QZ.pos++;QZ.answered=false;draw();return;}
+      const ok=gradeQuiz(q,inp.value);QZ.answered=true;if(ok)QZ.ok++;setRes(mrKey(m,idx),ok?'ok':'ng');
+      inp.disabled=true;out.className='res '+(ok?'ok':'ng');
+      out.replaceChildren(ok?'정답입니다.':'오답입니다.',h('div',{class:'muted'},'정답: '+q.answers.join('  /  ')));
+      btn.textContent='다음';
+    };
+    btn.addEventListener('click',submit);
+    inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&(q.type==='write'||e.metaKey||e.ctrlKey)){e.preventDefault();submit();}});
+    const qc=h('div',{class:'qcode'});
+    root.replaceChildren(back,
+      h('div',{class:'muted small',style:'margin-top:8px'},(QZ.pos+1)+' / '+QZ.list.length+' · '+m.name),
+      h('div',{class:'card',style:'margin-top:6px'},
+        h('h3',null,q.type==='write'?'코드 쓰기':'출력 결과 맞히기'),
+        q.type==='write'?h('div',{style:'margin-bottom:8px'},q.q):qc,
+        inp,q.type==='output'?h('div',{class:'muted small'},'여러 줄 출력은 줄바꿈 대신 공백으로 써도 됩니다. Ctrl/Cmd+Enter로 채점.'):null,
+        h('div',{class:'row',style:'margin-top:8px'},btn),out));
+    if(q.type==='output')roCM(qc,q.q);
+    runMounts();inp.focus();
+  }
+  draw();return root;
+}
+const allQuiz=()=>{const l=[];(window.METHODS||[]).forEach(m=>m.quiz.forEach((_,i)=>l.push([m,i])));return l;};
+
+/* ============ 복습 ============ */
+function viewReview(){
+  const root=h('div',null,h('h1',null,'복습 목록'),h('p',{class:'muted small'},'오답 또는 자기 채점에서 틀림으로 표시한 항목입니다. 다시 맞히면 목록에서 빠집니다.'));
+  const items=[];
+  P().forEach(p=>{
+    blanksOf(p).forEach(b=>{if(isNg(S.results[p.id+':'+b.id]))items.push(['빈칸','No.'+p.no+' '+p.title+' · ['+b.id+'] '+b.label,'#/p/'+p.id+'/blank']);});
+    if(isNg(S.results[p.id+':write']))items.push(['전체 작성','No.'+p.no+' '+p.title,'#/p/'+p.id+'/write']);
+  });
+  (window.METHODS||[]).forEach(m=>m.quiz.forEach((q,i)=>{if(isNg(S.results[mrKey(m,i)]))items.push(['메서드',m.name+' · '+(q.type==='write'?q.q:'출력 맞히기'),'#/methods/q/'+m.id+'/'+i]);}));
+  root.append(items.length?h('ul',{class:'rv'},items.map(([k,t,href])=>h('li',null,h('span',{class:'tag ng'},k),h('a',{href},t)))):h('p',null,'복습할 항목이 없습니다.'),
+    h('div',{style:'margin-top:24px'},h('button',{class:'ngb',onclick:()=>{
+      if(confirm('모든 진행 기록을 초기화할까요? 되돌릴 수 없습니다.')){S={results:{},lastSeen:{}};save();render();}}},'진행 기록 초기화')));
+  return root;
+}
+
+/* ============ 라우터 ============ */
+function runMounts(){const m=mounts;mounts=[];m.forEach(f=>f());}
+function render(){
+  const parts=location.hash.replace(/^#\/?/,'').split('/').filter(Boolean);
+  mounts=[];let view,nav='home';
+  if(parts[0]==='p'){view=viewProblem(parts[1],parts[2]||(C().length?'concept':'summary'));}
+  else if(parts[0]==='c'){nav='concepts';view=C().length?(parts[1]?viewConcept(parts[1]):viewConcepts()):null;}
+  else if(parts[0]==='methods'){
+    nav='methods';
+    if(parts[1]==='quiz'){startQuiz(shuffle(allQuiz()));view=viewQuiz();}
+    else if(parts[1]==='q'){const m=(window.METHODS||[]).find(x=>x.id===parts[2]);startQuiz(m&&m.quiz[+parts[3]]?[[m,+parts[3]]]:[]);view=viewQuiz();}
+    else view=viewMethods();
+  }
+  else if(parts[0]==='review'){nav='review';view=viewReview();}
+  else view=viewHome();
+  if(!view){location.hash='#/';return;}
+  const app=document.getElementById('app');app.className=(parts[0]==='p'&&parts[2]==='write')?'wide':'';app.replaceChildren(view);
+  document.querySelectorAll('header a.nav').forEach(a=>a.classList.toggle('on',a.dataset.n===nav));
+  runMounts();window.scrollTo(0,0);
+}
+function start(){
+  if(!window.METHODS)window.METHODS=[];
+  selfCheck(P());
+  window.addEventListener('hashchange',render);render();
+}
+if(window.PROBLEMS)start();
+else{const s=document.createElement('script');s.src='sample-data.js';s.onload=start;s.onerror=()=>{window.PROBLEMS=[];start();};document.head.append(s);}
+</script>
+</body>
+</html>
