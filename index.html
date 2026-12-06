@@ -11,8 +11,8 @@
 body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 Pretendard,system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
 a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
 header{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
-header .in{max-width:1000px;margin:0 auto;padding:0 16px;display:flex;gap:4px;align-items:stretch;height:48px;overflow-x:auto;white-space:nowrap}
-body.wide header .in{max-width:1400px}
+header .in{max-width:1400px;margin:0 auto;padding:0 16px;display:flex;gap:4px;align-items:stretch;height:48px;overflow-x:auto;white-space:nowrap}
+html{scrollbar-gutter:stable}
 header .logo{font-weight:700;margin-right:16px;display:flex;align-items:center;color:var(--text)}
 header a.nav{padding:0 10px;display:flex;align-items:center;color:var(--muted);border-bottom:2px solid transparent}
 header a.nav.on{color:var(--accent);border-color:var(--accent)}
@@ -716,7 +716,7 @@ function render(){
   else if(parts[0]==='log'){nav='log';view=viewLog();}
   else view=viewHome();
   if(!view){location.hash='#/';return;}
-  const app=document.getElementById('app');app.className=wide?'wide':'';document.body.classList.toggle('wide',wide);app.replaceChildren(view);
+  const app=document.getElementById('app');app.className=wide?'wide':'';app.replaceChildren(view);
   document.querySelectorAll('header a.nav').forEach(a=>a.classList.toggle('on',a.dataset.n===nav));
   paintBadge();runMounts();window.scrollTo(0,0);
 }
