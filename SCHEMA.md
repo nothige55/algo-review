@@ -74,9 +74,36 @@ window.METHODS = [
 ];
 ```
 
-## 진행 저장 (localStorage key: "algo-review-v1")
-`{ results: { "<problemId>:pseudo": "ok"|"ng", "<problemId>:write": "ok"|"ng"|"self-ok"|"self-ng", "<problemId>:<blankId>": "ok"|"ng"|"self-ok"|"self-ng", "m:<methodId>:<quizIdx>": "ok"|"ng" }, lastSeen: { "<problemId>": "ISO date" } }`
-- 별도 키 `algo-write-<problemId>`: '수도코드 보며 작성' 탭의 작성 중 코드(문자열).
+## 진행 저장 (localStorage key: "algo-review-v2")
+모든 진행 상태는 키 하나에 JSON 하나로 저장한다.
+```
+{
+  version: 2,
+  answers: {   // 답할 수 있는 항목마다 1개. 키: "<pid>:<blankId>" | "<pid>:write" | "m:<methodId>:<quizIdx>"
+    "<key>": {
+      code:  string,                          // 마지막으로 채점(제출)한 코드
+      res:   "ok"|"ng"|"self-ok"|"self-ng",   // 채점 결과 (상태 태그·색은 이 값에서 계산)
+      at:    number,                          // 마지막 채점 시각(ms)
+      draft: string                           // 자동 저장된 편집기 내용 (code와 다를 수 있음)
+    }
+  },
+  lastSeen: { "<pid>": "ISO 날짜" },
+  last: { pid, tab } | null,                  // 마지막으로 연 문항·탭 ("이어서 하기")
+  tab: { "<pid>": "concept|summary|write|blank" }  // 문항별 마지막 탭
+}
+```
+- 편집기는 `draft ?? code ?? 기본값`(빈칸은 들여쓰기만, 전체 작성은 뼈대)으로 복원한다. draft는 입력 후 약 400ms 뒤 저장한다.
+- 이전(마이그레이션): `algo-review-v2`가 없으면 `algo-review-v1`({results, lastSeen, subs})과 별도 키 `algo-write-<pid>`를 읽어 v2로 변환해 저장한다. results→`res`, subs→`code`/`at`, 작성 초안→`<pid>:write`의 `draft`. 옛 키는 지우지 않는다.
+
+### 내보내기 / 불러오기 (기록 화면)
+내보내기 파일 `algo-review-YYYY-MM-DD.json`:
+```
+{ format: "algo-review", version: 2, exportedAt: "ISO", 안내: "...",
+  answers: { "<key>": { title, label, result, code, draft, answer, at: "ISO"|null } },
+  lastSeen: { ... } }
+```
+- `title`, `label`, `answer`는 데이터에서 계산한 검토용 값이라 저장소에는 없고, 불러올 때 무시한다. `draft`는 `code`와 같으면 생략한다. 메서드 퀴즈의 `answer`는 정답들을 " / "로 이은 문자열이다.
+- 불러오기는 `format === "algo-review"`와 `answers`가 객체인지 확인하고, 항목마다 문자열 `code`/`draft`, 허용된 `result`(`res`), ISO 문자열 또는 숫자 `at`만 받는다. 모르는 키·잘못된 항목은 건너뛴다. 확인 후 `answers`(와 유효한 `lastSeen`)를 통째로 바꾼다.
 
 ## concepts.js image 필드
 - `image: { src: "img/<개념id>.svg", caption: "그림 설명 한 문장" }` (선택). 개념 페이지의 "그림" 섹션(예시 앞)에 표시된다.
