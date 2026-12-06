@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 330" font-family="system-ui, -apple-system, 'Apple SD Gothic Neo', sans-serif" font-size="14">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#374151"/></marker></defs>
+<rect width="720" height="330" fill="#fff"/>
+<text x="20" y="28" font-size="16" font-weight="bold" fill="#374151">DFS로 연결 요소 세기 (DFS를 새로 시작한 횟수 = 2)</text>
+<g stroke="#374151" stroke-width="2"><line x1="88" y1="110" x2="152" y2="110"/><line x1="188" y1="110" x2="252" y2="110"/><line x1="88" y1="240" x2="152" y2="240"/><line x1="188" y1="240" x2="252" y2="240"/></g>
+<g stroke-width="2" text-anchor="middle">
+<circle cx="70" cy="110" r="18" fill="#dbeafe" stroke="#2563eb"/><text x="70" y="115" fill="#374151">1</text>
+<circle cx="170" cy="110" r="18" fill="#dbeafe" stroke="#2563eb"/><text x="170" y="115" fill="#374151">2</text>
+<circle cx="270" cy="110" r="18" fill="#dbeafe" stroke="#2563eb"/><text x="270" y="115" fill="#374151">5</text>
+<circle cx="70" cy="240" r="18" fill="#fef3c7" stroke="#f59e0b"/><text x="70" y="245" fill="#374151">3</text>
+<circle cx="170" cy="240" r="18" fill="#fef3c7" stroke="#f59e0b"/><text x="170" y="245" fill="#374151">4</text>
+<circle cx="270" cy="240" r="18" fill="#fef3c7" stroke="#f59e0b"/><text x="270" y="245" fill="#374151">6</text>
+<g font-size="13" fill="#2563eb"><text x="70" y="78">방문 1번째</text><text x="170" y="78">2번째</text><text x="270" y="78">3번째</text></g>
+<g font-size="13" fill="#b45309"><text x="70" y="208">방문 1번째</text><text x="170" y="208">2번째</text><text x="270" y="208">3번째</text></g>
+<text x="170" y="150" font-size="13" fill="#2563eb">연결 요소 1</text>
+<text x="170" y="290" font-size="13" fill="#b45309">연결 요소 2</text>
+</g>
+<g fill="#374151">
+<text x="360" y="62" font-size="14" font-weight="bold" fill="#2563eb">1에서 시작: 스택 변화</text>
+<text x="360" y="86">push 1 → [1]</text>
+<text x="360" y="108">pop 1, 방문. push 2 → [2]</text>
+<text x="360" y="130">pop 2, 방문. push 5 → [5]</text>
+<text x="360" y="152">pop 5, 방문 → [ ] (빔)</text>
+<text x="360" y="192" font-size="14" font-weight="bold" fill="#b45309">미방문 3에서 새로 시작</text>
+<text x="360" y="216">push 3 → [3]</text>
+<text x="360" y="238">pop 3, 방문. push 4 → [4]</text>
+<text x="360" y="260">pop 4, 방문. push 6 → [6]</text>
+<text x="360" y="282">pop 6, 방문 → [ ] (빔)</text>
+</g>
+<text x="360" y="316" font-size="13" fill="#6b7280">모든 노드 방문 완료. 스택이 비면 그 요소의 탐색이 끝난다.</text>
+</svg>

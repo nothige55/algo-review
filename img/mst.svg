@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 420" font-family="system-ui, -apple-system, 'Apple SD Gothic Neo', sans-serif" font-size="14">
+<rect width="720" height="420" fill="#fff"/>
+<text x="20" y="28" font-size="16" font-weight="bold" fill="#374151">크루스칼: 가중치 낮은 에지부터, 사이클이면 건너뛰기</text>
+<g stroke-linecap="round">
+<line x1="100" y1="210" x2="250" y2="100" stroke="#2563eb" stroke-width="6"/>
+<line x1="250" y1="100" x2="400" y2="210" stroke="#2563eb" stroke-width="6"/>
+<line x1="400" y1="210" x2="580" y2="100" stroke="#2563eb" stroke-width="6"/>
+<line x1="100" y1="210" x2="400" y2="210" stroke="#9ca3af" stroke-width="2.5" stroke-dasharray="7 6"/>
+</g>
+<g stroke="#f59e0b" stroke-width="4" stroke-linecap="round"><line x1="238" y1="198" x2="262" y2="222"/><line x1="262" y1="198" x2="238" y2="222"/></g>
+<g text-anchor="middle" fill="#374151" font-weight="bold">
+<g fill="#fff"><rect x="148" y="132" width="22" height="22" rx="4"/><rect x="316" y="124" width="22" height="22" rx="4"/><rect x="470" y="124" width="22" height="22" rx="4"/><rect x="239" y="228" width="22" height="22" rx="4"/></g>
+<text x="159" y="148" fill="#2563eb">1</text><text x="327" y="140" fill="#2563eb">2</text><text x="481" y="140" fill="#2563eb">4</text><text x="250" y="245" fill="#9ca3af">3</text>
+</g>
+<g stroke-width="2" text-anchor="middle" fill="#374151">
+<circle cx="100" cy="210" r="18" fill="#dbeafe" stroke="#2563eb"/><text x="100" y="215">1</text>
+<circle cx="250" cy="100" r="18" fill="#dbeafe" stroke="#2563eb"/><text x="250" y="105">2</text>
+<circle cx="400" cy="210" r="18" fill="#dbeafe" stroke="#2563eb"/><text x="400" y="215">3</text>
+<circle cx="580" cy="100" r="18" fill="#dbeafe" stroke="#2563eb"/><text x="580" y="105">4</text>
+</g>
+<text x="250" y="190" text-anchor="middle" font-size="13" fill="#b45309" transform="translate(0,0)">사이클 → 건너뜀</text>
+<g font-size="13" fill="#374151">
+<line x1="450" y1="245" x2="480" y2="245" stroke="#2563eb" stroke-width="6"/><text x="490" y="250">선택한 에지 (굵은 파란선)</text>
+<line x1="450" y1="271" x2="480" y2="271" stroke="#9ca3af" stroke-width="2.5" stroke-dasharray="7 6"/><text x="490" y="276">건너뛴 에지 (점선 + X)</text>
+</g>
+<g fill="#374151">
+<text x="20" y="290" font-weight="bold">가중치순 처리 (표기: 에지(A,B,가중치))</text>
+<text x="20" y="316">① (1,2,1): 대표가 다르다 → union. 합 1, 에지 1개</text>
+<text x="20" y="338">② (2,3,2): 대표가 다르다 → union. 합 3, 에지 2개</text>
+<text x="20" y="360" fill="#b45309">③ (1,3,3): 1과 3의 대표가 같다 → 사이클, 건너뜀</text>
+<text x="20" y="382">④ (3,4,4): union. 합 7, 에지 3개 = N-1 → 종료</text>
+<text x="20" y="408" font-weight="bold" fill="#2563eb">답: 최소 신장 트리의 가중치 합 = 7</text>
+</g>
+</svg>

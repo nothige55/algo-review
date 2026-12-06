@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 380" font-family="system-ui, -apple-system, 'Apple SD Gothic Neo', sans-serif" font-size="14">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#374151"/></marker></defs>
+<rect width="720" height="380" fill="#fff"/>
+<text x="20" y="28" font-size="16" font-weight="bold" fill="#374151">위상 정렬: 진입 차수 0인 노드부터 큐로</text>
+<g stroke="#374151" stroke-width="2" marker-end="url(#a)"><line x1="86" y1="145" x2="184" y2="105"/><line x1="86" y1="165" x2="184" y2="205"/><line x1="216" y1="105" x2="314" y2="145"/><line x1="216" y1="205" x2="314" y2="165"/></g>
+<g text-anchor="middle" stroke-width="2" fill="#374151">
+<circle cx="70" cy="155" r="18" fill="#dbeafe" stroke="#2563eb"/><text x="70" y="160">1</text>
+<circle cx="200" cy="90" r="18" fill="#fff" stroke="#374151"/><text x="200" y="95">2</text>
+<circle cx="200" cy="220" r="18" fill="#fff" stroke="#374151"/><text x="200" y="225">3</text>
+<circle cx="330" cy="155" r="18" fill="#fff" stroke="#374151"/><text x="330" y="160">4</text>
+<text x="70" y="195" font-size="13" fill="#2563eb">시작</text>
+<text x="200" y="262" font-size="13" fill="#6b7280">에지: 1→2, 1→3, 2→4, 3→4</text>
+</g>
+<g text-anchor="middle" fill="#374151" font-size="13">
+<text x="425" y="62" font-weight="bold" fill="#2563eb">진입 차수 표</text>
+<rect x="370" y="72" width="100" height="28" fill="#f3f4f6" stroke="#9ca3af"/><text x="420" y="91">단계</text>
+<rect x="470" y="72" width="40" height="28" fill="#f3f4f6" stroke="#9ca3af"/><text x="490" y="91">1</text>
+<rect x="510" y="72" width="40" height="28" fill="#f3f4f6" stroke="#9ca3af"/><text x="530" y="91">2</text>
+<rect x="550" y="72" width="40" height="28" fill="#f3f4f6" stroke="#9ca3af"/><text x="570" y="91">3</text>
+<rect x="590" y="72" width="40" height="28" fill="#f3f4f6" stroke="#9ca3af"/><text x="610" y="91">4</text>
+<rect x="630" y="72" width="70" height="28" fill="#f3f4f6" stroke="#9ca3af"/><text x="665" y="91">큐</text>
+<g>
+<rect x="370" y="100" width="100" height="28" fill="#fff" stroke="#9ca3af"/><text x="420" y="119">초기</text>
+<rect x="470" y="100" width="40" height="28" fill="#dbeafe" stroke="#2563eb"/><text x="490" y="119">0</text><rect x="510" y="100" width="40" height="28" fill="#fff" stroke="#9ca3af"/><text x="530" y="119">1</text><rect x="550" y="100" width="40" height="28" fill="#fff" stroke="#9ca3af"/><text x="570" y="119">1</text><rect x="590" y="100" width="40" height="28" fill="#fff" stroke="#9ca3af"/><text x="610" y="119">2</text><rect x="630" y="100" width="70" height="28" fill="#fff" stroke="#9ca3af"/><text x="665" y="119">[1]</text>
+<rect x="370" y="128" width="100" height="28" fill="#fff" stroke="#9ca3af"/><text x="420" y="147">1 꺼냄</text>
+<rect x="470" y="128" width="40" height="28" fill="#f3f4f6" stroke="#9ca3af"/><text x="490" y="147" fill="#9ca3af">-</text><rect x="510" y="128" width="40" height="28" fill="#dbeafe" stroke="#2563eb"/><text x="530" y="147">0</text><rect x="550" y="128" width="40" height="28" fill="#dbeafe" stroke="#2563eb"/><text x="570" y="147">0</text><rect x="590" y="128" width="40" height="28" fill="#fff" stroke="#9ca3af"/><text x="610" y="147">2</text><rect x="630" y="128" width="70" height="28" fill="#fff" stroke="#9ca3af"/><text x="665" y="147">[2,3]</text>
+<rect x="370" y="156" width="100" height="28" fill="#fff" stroke="#9ca3af"/><text x="420" y="175">2 꺼냄</text>
+<rect x="470" y="156" width="40" height="28" fill="#f3f4f6" stroke="#9ca3af"/><text x="490" y="175" fill="#9ca3af">-</text><rect x="510" y="156" width="40" height="28" fill="#f3f4f6" stroke="#9ca3af"/><text x="530" y="175" fill="#9ca3af">-</text><rect x="550" y="156" width="40" height="28" fill="#fff" stroke="#9ca3af"/><text x="570" y="175">0</text><rect x="590" y="156" width="40" height="28" fill="#fff" stroke="#9ca3af"/><text x="610" y="175">1</text><rect x="630" y="156" width="70" height="28" fill="#fff" stroke="#9ca3af"/><text x="665" y="175">[3]</text>
+<rect x="370" y="184" width="100" height="28" fill="#fff" stroke="#9ca3af"/><text x="420" y="203">3 꺼냄</text>
+<rect x="470" y="184" width="40" height="28" fill="#f3f4f6" stroke="#9ca3af"/><text x="490" y="203" fill="#9ca3af">-</text><rect x="510" y="184" width="40" height="28" fill="#f3f4f6" stroke="#9ca3af"/><text x="530" y="203" fill="#9ca3af">-</text><rect x="550" y="184" width="40" height="28" fill="#f3f4f6" stroke="#9ca3af"/><text x="570" y="203" fill="#9ca3af">-</text><rect x="590" y="184" width="40" height="28" fill="#dbeafe" stroke="#2563eb"/><text x="610" y="203">0</text><rect x="630" y="184" width="70" height="28" fill="#fff" stroke="#9ca3af"/><text x="665" y="203">[4]</text>
+<rect x="370" y="212" width="100" height="28" fill="#fff" stroke="#9ca3af"/><text x="420" y="231">4 꺼냄</text>
+<rect x="470" y="212" width="40" height="28" fill="#f3f4f6" stroke="#9ca3af"/><text x="490" y="231" fill="#9ca3af">-</text><rect x="510" y="212" width="40" height="28" fill="#f3f4f6" stroke="#9ca3af"/><text x="530" y="231" fill="#9ca3af">-</text><rect x="550" y="212" width="40" height="28" fill="#f3f4f6" stroke="#9ca3af"/><text x="570" y="231" fill="#9ca3af">-</text><rect x="590" y="212" width="40" height="28" fill="#f3f4f6" stroke="#9ca3af"/><text x="610" y="231" fill="#9ca3af">-</text><rect x="630" y="212" width="70" height="28" fill="#fff" stroke="#9ca3af"/><text x="665" y="231">[ ]</text>
+</g>
+<text x="535" y="262" fill="#6b7280">파란 칸: 0이 되어 큐에 삽입</text>
+</g>
+<text x="20" y="318" font-size="14" font-weight="bold" fill="#374151">정렬 결과</text>
+<g text-anchor="middle" stroke-width="2" fill="#374151">
+<rect x="110" y="298" width="44" height="30" rx="4" fill="#2563eb" stroke="#1e40af"/><text x="132" y="319" fill="#fff" font-weight="bold">1</text>
+<rect x="174" y="298" width="44" height="30" rx="4" fill="#2563eb" stroke="#1e40af"/><text x="196" y="319" fill="#fff" font-weight="bold">2</text>
+<rect x="238" y="298" width="44" height="30" rx="4" fill="#2563eb" stroke="#1e40af"/><text x="260" y="319" fill="#fff" font-weight="bold">3</text>
+<rect x="302" y="298" width="44" height="30" rx="4" fill="#2563eb" stroke="#1e40af"/><text x="324" y="319" fill="#fff" font-weight="bold">4</text>
+<g stroke="#374151" marker-end="url(#a)"><line x1="156" y1="313" x2="170" y2="313"/><line x1="220" y1="313" x2="234" y2="313"/><line x1="284" y1="313" x2="298" y2="313"/></g>
+</g>
+<text x="370" y="319" font-size="13" fill="#6b7280">1 2 3 4 (큐 순서에 따라 1 3 2 4도 가능)</text>
+</svg>
