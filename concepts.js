@@ -58,7 +58,7 @@ for (int i = 1; i < n + 1; i++) {
       "노드 번호가 1부터면 배열 크기를 N+1로 잡는다."
     ],
     compare: "BFS는 큐를 쓰고 가까운 노드부터 방문한다. DFS는 스택(재귀)을 쓰고 깊은 곳부터 방문한다. 완전 탐색만 필요하면 둘 다 가능하다.",
-    problems: ["p023", "p029"]
+    problems: ["p023"]
   },
   {
     id: "backtracking",
@@ -164,7 +164,7 @@ for (int i = 1; i < n + 1; i++) {
       "방문 번호가 작은 것부터 방문하라고 하면 인접 리스트를 먼저 정렬한다."
     ],
     compare: "DFS는 스택(재귀)으로 깊이 먼저, BFS는 큐로 가까운 곳부터 방문한다. 최단 경로가 필요하면 BFS, 단순 완전 탐색이나 사이클·위상 정렬 응용이면 DFS를 쓴다.",
-    problems: ["p029", "p049"]
+    problems: ["p029"]
   },
   {
     id: "greedy",
@@ -319,7 +319,7 @@ public static int find(int a) {
       "0번 원소가 있는 문제는 초기화 범위를 0부터 N까지 해야 한다."
     ],
     compare: "BFS·DFS도 연결 여부를 알 수 있지만, 집합을 계속 합치고 질의하는 경우는 유니온 파인드가 간단하다.",
-    problems: ["p053", "p067"]
+    problems: ["p053"]
   },
   {
     id: "topology-sort",
