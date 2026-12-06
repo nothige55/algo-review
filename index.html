@@ -82,6 +82,7 @@ ul.rv{list-style:none;padding:0;margin:0}ul.rv li{padding:8px 0;border-bottom:1p
   <a class="nav" data-n="concepts" href="#/c">개념</a>
   <a class="nav" data-n="methods" href="#/methods">자바 메서드</a>
   <a class="nav" data-n="review" href="#/review">복습 목록</a>
+  <a class="nav" data-n="subs" href="#/subs">제출 기록</a>
 </div></header>
 <main id="app"></main>
 
@@ -140,8 +141,11 @@ function selfCheck(P){
 const KEY='algo-review-v1';
 let S={results:{},lastSeen:{}};
 try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.results)S=j;if(!S.lastSeen)S.lastSeen={};}catch(e){}
+if(!S.subs)S.subs={};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
-const setRes=(k,v)=>{S.results[k]=v;save();};
+const setRes=(k,v)=>{S.results[k]=v;if(S.subs[k])S.subs[k].res=v;save();};
+// 채점한 답안을 문항·빈칸별 최신 1건으로 기록 (제출 기록 화면에서 내려받아 Claude에게 검사시킴)
+function recSub(key,title,label,code,ans,res){S.subs[key]={t:Date.now(),title,label,code,ans,res};save();}
 const isOk=v=>v==='ok'||v==='self-ok';
 const isNg=v=>v==='ng'||v==='self-ng';
 const STATUS={ok:['정답','ok'],'self-ok':['맞음(자기 채점)','ok'],ng:['오답','ng'],'self-ng':['틀림(자기 채점)','ng']};
@@ -342,7 +346,7 @@ function viewWrite(p){
   const right=h('div',null,h('div',{class:'blank'},h('div',{class:'lab'},'전체 코드 ',status),host,res,
     h('div',{class:'row'},
       h('button',{class:'pri',onclick:()=>{
-        const r=gradeWrite(p,val());setRes(key,r.ok?'ok':'ng');paint();
+        const r=gradeWrite(p,val());setRes(key,r.ok?'ok':'ng');recSub(key,'No.'+p.no+' '+p.title,'전체 작성',val(),fullAnswer(p),r.ok?'ok':'ng');paint();
         res.className='res '+(r.ok?'ok':'ng');
         res.replaceChildren(r.pass+' / '+r.total+' 핵심 로직 통과'+(r.ok?' - 정답입니다.':''),
           r.ok?'':h('ul',null,r.bad.map(x=>h('li',null,'['+x.b.id+'] '+x.b.label,h('ul',null,x.r.hints.map(t=>h('li',null,t)))))));}},'채점'),
@@ -375,7 +379,7 @@ function blankView(p,b,regs){
   }
   const val=()=>cm?cm.getValue():'';
   function grade(){
-    const r=gradeBlank(b,val());setRes(key,r.ok?'ok':'ng');paint();
+    const r=gradeBlank(b,val());setRes(key,r.ok?'ok':'ng');recSub(key,'No.'+p.no+' '+p.title,'['+b.id+'] '+b.label,val(),b.answer,r.ok?'ok':'ng');paint();
     res.className='res '+(r.ok?'ok':'ng');res.replaceChildren(...(r.ok?['정답입니다.']:['틀렸습니다.',h('ul',null,r.hints.map(x=>h('li',null,x)))]));
     return r.ok;
   }
@@ -462,7 +466,29 @@ function viewReview(){
   (window.METHODS||[]).forEach(m=>m.quiz.forEach((q,i)=>{if(isNg(S.results[mrKey(m,i)]))items.push(['메서드',m.name+' · '+(q.type==='write'?q.q:'출력 맞히기'),'#/methods/q/'+m.id+'/'+i]);}));
   root.append(items.length?h('ul',{class:'rv'},items.map(([k,t,href])=>h('li',null,h('span',{class:'tag ng'},k),h('a',{href},t)))):h('p',null,'복습할 항목이 없습니다.'),
     h('div',{style:'margin-top:24px'},h('button',{class:'ngb',onclick:()=>{
-      if(confirm('모든 진행 기록을 초기화할까요? 되돌릴 수 없습니다.')){S={results:{},lastSeen:{}};save();render();}}},'진행 기록 초기화')));
+      if(confirm('모든 진행 기록을 초기화할까요? 되돌릴 수 없습니다.')){S={results:{},lastSeen:{},subs:{}};save();render();}}},'진행 기록 초기화')));
+  return root;
+}
+
+/* ============ 제출 기록 ============ */
+function subsMarkdown(list){
+  const lab=v=>(STATUS[v]||['미표시'])[0];
+  return '# 알고리즘 제출 기록\n\n아래 각 항목에서 "내 답"이 문제 의도대로 맞게 동작하는지 모범 답안과 비교해 검사해 주세요. 사이트 채점은 정규식이라 틀린 답도 통과할 수 있습니다. 논리 오류, 컴파일 오류, 모범 답안과의 차이를 항목별로 짚어 주세요.\n\n'
+    +list.map(([k,x])=>'## '+x.title+' · '+x.label+'\n- 사이트 채점: '+lab(x.res)+'\n\n### 내 답\n```java\n'+x.code.replace(/\s+$/,'')+'\n```\n\n### 모범 답안\n```java\n'+x.ans.replace(/\s+$/,'')+'\n```\n').join('\n');
+}
+function viewSubs(){
+  const list=Object.entries(S.subs).sort((a,b)=>b[1].t-a[1].t);
+  const root=h('div',null,h('h1',null,'제출 기록'),h('p',{class:'muted small'},'채점 버튼을 누른 답안이 문항·빈칸별 최신 1건씩 저장됩니다. 마크다운으로 내려받아 Claude에게 검사를 맡기세요.'));
+  if(!list.length){root.append(h('p',null,'아직 제출한 답안이 없습니다.'));return root;}
+  root.append(h('div',{class:'row'},
+    h('button',{class:'pri',onclick:()=>{
+      const a=document.createElement('a');
+      a.href=URL.createObjectURL(new Blob([subsMarkdown(list)],{type:'text/markdown'}));
+      a.download='submissions-'+new Date().toISOString().slice(0,10)+'.md';a.click();URL.revokeObjectURL(a.href);}},'마크다운 다운로드 ('+list.length+'건)'),
+    h('button',{class:'ngb',onclick:()=>{if(confirm('제출 기록을 모두 지울까요? 진행 상태(정답/오답)는 유지됩니다.')){S.subs={};save();render();}}},'기록 지우기')));
+  root.append(h('ul',{class:'rv'},list.map(([k,x])=>h('li',null,
+    h('span',{class:'tag '+((STATUS[x.res]||[0,'none'])[1])},(STATUS[x.res]||['미표시'])[0]),
+    x.title+' · '+x.label+' ',h('span',{class:'muted small'},new Date(x.t).toLocaleString('ko-KR'))))));
   return root;
 }
 
@@ -480,6 +506,7 @@ function render(){
     else view=viewMethods();
   }
   else if(parts[0]==='review'){nav='review';view=viewReview();}
+  else if(parts[0]==='subs'){nav='subs';view=viewSubs();}
   else view=viewHome();
   if(!view){location.hash='#/';return;}
   const app=document.getElementById('app');app.className=(parts[0]==='p'&&parts[2]==='write')?'wide':'';app.replaceChildren(view);
