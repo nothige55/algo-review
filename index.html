@@ -471,20 +471,19 @@ function viewReview(){
 }
 
 /* ============ 제출 기록 ============ */
-function subsMarkdown(list){
-  const lab=v=>(STATUS[v]||['미표시'])[0];
-  return '# 알고리즘 제출 기록\n\n아래 각 항목에서 "내 답"이 문제 의도대로 맞게 동작하는지 모범 답안과 비교해 검사해 주세요. 사이트 채점은 정규식이라 틀린 답도 통과할 수 있습니다. 논리 오류, 컴파일 오류, 모범 답안과의 차이를 항목별로 짚어 주세요.\n\n'
-    +list.map(([k,x])=>'## '+x.title+' · '+x.label+'\n- 사이트 채점: '+lab(x.res)+'\n\n### 내 답\n```java\n'+x.code.replace(/\s+$/,'')+'\n```\n\n### 모범 답안\n```java\n'+x.ans.replace(/\s+$/,'')+'\n```\n').join('\n');
+function subsJson(list){
+  return JSON.stringify({안내:'각 항목의 code(내 답)가 answer(모범 답안)와 논리·컴파일 면에서 맞는지 검사해 주세요. result는 정규식 채점 결과라 틀린 답도 통과할 수 있습니다.',
+    items:list.map(([k,x])=>({key:k,title:x.title,label:x.label,result:x.res||null,code:x.code,answer:x.ans}))},null,2);
 }
 function viewSubs(){
   const list=Object.entries(S.subs).sort((a,b)=>b[1].t-a[1].t);
-  const root=h('div',null,h('h1',null,'제출 기록'),h('p',{class:'muted small'},'채점 버튼을 누른 답안이 문항·빈칸별 최신 1건씩 저장됩니다. 마크다운으로 내려받아 Claude에게 검사를 맡기세요.'));
+  const root=h('div',null,h('h1',null,'제출 기록'),h('p',{class:'muted small'},'채점 버튼을 누른 답안이 문항·빈칸별 최신 1건씩 저장됩니다. JSON으로 내려받아 Claude에게 검사를 맡기세요.'));
   if(!list.length){root.append(h('p',null,'아직 제출한 답안이 없습니다.'));return root;}
   root.append(h('div',{class:'row'},
     h('button',{class:'pri',onclick:()=>{
       const a=document.createElement('a');
-      a.href=URL.createObjectURL(new Blob([subsMarkdown(list)],{type:'text/markdown'}));
-      a.download='submissions-'+new Date().toISOString().slice(0,10)+'.md';a.click();URL.revokeObjectURL(a.href);}},'마크다운 다운로드 ('+list.length+'건)'),
+      a.href=URL.createObjectURL(new Blob([subsJson(list)],{type:'application/json'}));
+      a.download='submissions-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href);}},'JSON 다운로드 ('+list.length+'건)'),
     h('button',{class:'ngb',onclick:()=>{if(confirm('제출 기록을 모두 지울까요? 진행 상태(정답/오답)는 유지됩니다.')){S.subs={};save();render();}}},'기록 지우기')));
   root.append(h('ul',{class:'rv'},list.map(([k,x])=>h('li',null,
     h('span',{class:'tag '+((STATUS[x.res]||[0,'none'])[1])},(STATUS[x.res]||['미표시'])[0]),
