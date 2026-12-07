@@ -325,10 +325,10 @@ function stats(){
   (window.METHODS||[]).forEach(m=>m.quiz.forEach((_,i)=>{qt++;if(isOk(ans(mrKey(m,i)).res))qo++;}));
   return {bt,bo,wt:P().length,wo,qt,qo};
 }
-// 개념 소유: 문항은 처음 나오는 개념 아래에만
+// 개념 소유: 문항은 그 문항을 나열한 마지막(가장 나중에 배우는) 개념 아래에만. 예) p029 DFS와 BFS → BFS, p049 → 그래프의 표현, p067 → 최소 신장 트리
 function ownership(){
   const owned={},used={};
-  C().forEach(c=>{owned[c.id]=[];(c.problems||[]).forEach(pid=>{const p=findP(pid);if(p&&!used[pid]){used[pid]=1;owned[c.id].push(p);}});});
+  C().slice().reverse().forEach(c=>{owned[c.id]=[];(c.problems||[]).forEach(pid=>{const p=findP(pid);if(p&&!used[pid]){used[pid]=1;owned[c.id].push(p);}});});
   return {owned,rest:P().filter(p=>!used[p.id]),weeks:[...new Set(P().map(p=>p.week).concat(C().map(c=>c.week)))].sort((a,b)=>a-b)};
 }
 function paintBadge(){
