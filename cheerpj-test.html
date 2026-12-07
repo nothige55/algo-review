@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CheerpJ 컴파일 시험</title>
+<style>
+:root{--bg:#f7f8fa;--card:#fff;--line:#dfe3e8;--text:#1d2630;--muted:#667385;--accent:#2d6a8e;--ok:#1f8a4c;--ng:#c62f2f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif}
+main{max-width:1000px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:20px;margin:0 0 4px}
+.muted{color:var(--muted);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-top:12px}
+textarea{width:100%;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;border:1px solid var(--line);border-radius:6px;padding:8px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:700px){.cols{grid-template-columns:1fr}}
+button{font:inherit;font-size:14px;padding:5px 12px;border:1px solid var(--line);background:var(--card);border-radius:6px;cursor:pointer}
+button.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+button:disabled{opacity:.5;cursor:default}
+pre{margin:0;white-space:pre-wrap;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace}
+.ok{color:var(--ok)}.ng{color:var(--ng)}
+table{border-collapse:collapse;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:4px 10px;text-align:left}
+</style>
+</head>
+<body>
+<main>
+<h1>CheerpJ 컴파일 시험 (No.053 집합 표현하기)</h1>
+<div class="muted">브라우저 안에서 javac로 컴파일하고 실행합니다. 페이지를 열면 바로 JVM을 띄우고, 미리 컴파일한 하네스(cheerpj/Harness.class)를 올린 뒤 작은 클래스를 한 번 컴파일해 javac를 데워 둡니다. 실행 전 judge.js 가 while/for 에 시간 검사(Harness.t())를 넣어 무한 루프는 3초 뒤 시간 초과로 끊고, 출력이 1MB를 넘으면 출력 초과로 끊습니다. 하네스(cheerpj/Harness.java)를 고친 뒤 .class 를 다시 만들려면 ?bootstrap.</div>
+
+<div class="card">
+  <b>상태</b> <span id="state">시작 전</span>
+  <table style="margin-top:6px"><tbody id="times"></tbody></table>
+</div>
+
+<div class="card">
+  <div class="row" style="margin-bottom:6px">
+    <b>코드</b>
+    <button data-v="ok">모범 답안</button>
+    <button data-v="semi">세미콜론 빠짐</button>
+    <button data-v="flip">조건 반대 (question == 1)</button>
+  </div>
+  <textarea id="src" rows="18" spellcheck="false"></textarea>
+  <div class="cols" style="margin-top:8px">
+    <div><b>입력</b><textarea id="in" rows="9" spellcheck="false">7 8
+0 1 3
+1 1 7
+0 7 6
+1 7 1
+0 3 7
+0 4 2
+0 1 1
+1 1 1
+</textarea></div>
+    <div><b>기대 출력</b><textarea id="exp" rows="9" spellcheck="false">no
+no
+yes
+</textarea></div>
+  </div>
+  <div class="row" style="margin-top:8px"><button class="pri" id="go" disabled>컴파일 + 실행</button><span id="verdict"></span></div>
+</div>
+
+<div class="card"><b>결과</b><pre id="out" class="muted">아직 실행 안 함</pre></div>
+</main>
+
+<script src="data.js"></script>
+<script src="judge.js"></script>
+<script src="https://cjrtnc.leaningtech.com/5.0/loader.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const P = window.PROBLEMS.find(p => p.id === 'p053');
+const full = repl => P.code.map(s => s.type === 'blank' ? (repl[s.id] ?? s.answer) : s.text).join('');
+const B2 = (cond, semi) => `            if(question == ${cond}){
+                union(a,b);
+            }else{
+                System.out.println(checkSame(a,b) ? "yes" : "no")${semi}
+            }
+`;
+const VARIANTS = { ok: full({}), semi: full({ b2: B2(1, '') }), flip: full({ b2: B2(1, ';') }) };
+$('src').value = VARIANTS.ok;
+document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { $('src').value = VARIANTS[b.dataset.v]; });
+
+const t0 = performance.now();
+const sec = ms => (ms / 1000).toFixed(2) + '초';
+function time(label, ms) { $('times').append(Object.assign(document.createElement('tr'), { innerHTML: `<td>${label}</td><td>${sec(ms)}</td>` })); }
+const state = s => { $('state').textContent = s; };
+
+let H = null, runNo = 0, compiles = 0;
+// ?v=11|17|21 자바 버전, ?bootstrap cheerpj/Harness.java 를 컴파일해 .class 만들기
+const qs = new URLSearchParams(location.search);
+const V = +(qs.get('v') || 17), BOOT = qs.has('bootstrap');
+async function boot() {
+  try {
+    time(`설정: Java ${V}${BOOT ? ', bootstrap' : ''}`, 0);
+    state('JVM 띄우는 중…');
+    let t = performance.now();
+    await cheerpjInit({ version: V, status: 'none' });
+    time('JVM 시작 (cheerpjInit)', performance.now() - t);
+
+    if (BOOT) {
+      state('하네스 소스 컴파일 중…');
+      t = performance.now();
+      cheerpOSAddStringFile('/str/Harness.java', await (await fetch('cheerpj/Harness.java', { cache: 'no-cache' })).text());
+      const rc = await cheerpjRunMain('com.sun.tools.javac.Main', '', '-source', '8', '-target', '8', '-d', '/files/h', '/str/Harness.java');
+      time('하네스 소스 컴파일', performance.now() - t);
+      if (rc !== 0) throw new Error('하네스 컴파일 실패, exit ' + rc);
+      // 내부 클래스까지 .class 가 여러 개 나오므로 전부 내려받게 한다
+      window.__harnessB64 = {};
+      const links = [];
+      for (const f of ['Harness.class', 'Harness$Lim.class']) {
+        const blob = await cjFileBlob('/files/h/' + f);
+        links.push(Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: f, textContent: f + ' 내려받기 ', style: 'margin-right:12px' }));
+        const buf = new Uint8Array(await blob.arrayBuffer());
+        let bin = ''; for (let i = 0; i < buf.length; i += 8192) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 8192));
+        window.__harnessB64[f] = btoa(bin);
+      }
+      $('out').replaceChildren(...links);
+      state('bootstrap 완료');
+      return;
+    }
+
+    state('하네스 로드 중…');
+    t = performance.now();
+    for (const f of ['Harness.class', 'Harness$Lim.class'])
+      cheerpOSAddStringFile('/str/' + f, new Uint8Array(await (await fetch('cheerpj/' + encodeURIComponent(f), { cache: 'no-cache' })).arrayBuffer()));
+    const lib = await cheerpjRunLibrary('/str/');
+    H = await lib.Harness;
+    time('미리 컴파일한 하네스 로드', performance.now() - t);
+
+    state('워밍업 컴파일 중…');
+    t = performance.now();
+    cheerpOSAddStringFile('/str/W.java', 'public class W { public static void main(String[] a) { System.out.println(1); } }');
+    const err = await H.compile('/str/W.java', '/files/jt/w');
+    time('워밍업 컴파일 (javac 첫 실행)', performance.now() - t);
+    if (err) throw new Error('워밍업 컴파일 실패: ' + err);
+    t = performance.now();
+    await H.run('/files/jt/w', 'W', '', 3000);
+    time('워밍업 실행', performance.now() - t);
+    time('준비 완료까지 총', performance.now() - t0);
+    state('준비 완료');
+    $('go').disabled = false;
+  } catch (e) {
+    state('실패: ' + e.message); console.error(e);
+  }
+}
+
+$('go').onclick = async () => {
+  $('go').disabled = true; $('verdict').textContent = '';
+  const n = ++runNo, file = '/str/' + P.className + '.java', out = '/files/jt/' + P.className;
+  try {
+    state('컴파일 중…');
+    await new Promise(r => setTimeout(r, 30)); // 화면이 먼저 그려지게 (자바는 메인 스레드를 막음)
+    cheerpOSAddStringFile(file, Judge.instrument($('src').value));
+    let t = performance.now();
+    const err = await H.compile(file, out);
+    time(`#${n} 컴파일 (${++compiles}번째)`, performance.now() - t);
+    if (err) { show('ng', '컴파일 에러', err.replace(/\/str\//g, '')); return; }
+
+    state('실행 중…');
+    await new Promise(r => setTimeout(r, 30));
+    t = performance.now();
+    const r = await H.run(out, P.className, $('in').value, 3000);
+    time(`#${n} 실행`, performance.now() - t);
+    const i = r.indexOf('\n'), kind = r.slice(0, i), text = r.slice(i + 1);
+    if (kind === 'RE') { show('ng', '런타임 에러', text); return; }
+    if (kind === 'TLE') { show('ng', '시간 초과 (무한 루프 의심)', text); return; }
+    if (kind === 'OLE') { show('ng', '출력 초과', text); return; }
+    const norm = s => s.replace(/\r/g, '').split('\n').map(l => l.trimEnd()).join('\n').trim();
+    const ok = norm(text) === norm($('exp').value);
+    show(ok ? 'ok' : 'ng', ok ? '맞았습니다' : '틀렸습니다', text);
+  } catch (e) {
+    show('ng', '오류', String(e)); console.error(e);
+  } finally { state('준비 완료'); $('go').disabled = false; }
+};
+function show(cls, verdict, text) { $('verdict').className = cls; $('verdict').textContent = verdict; $('out').className = ''; $('out').textContent = text; }
+
+boot();
+</script>
+</body>
+</html>
