@@ -184,6 +184,24 @@ window.PROBLEMS = [
         "type": "code",
         "text": "\n    }\n}"
       }
+    ],
+    "tests": [
+      {
+        "in": "6 5\n1 2\n2 5\n5 1\n3 4\n4 6\n",
+        "out": "2\n"
+      },
+      {
+        "in": "6 8\n1 2\n2 5\n5 1\n3 4\n4 6\n5 4\n2 4\n2 3\n",
+        "out": "1\n"
+      },
+      {
+        "in": "5 0\n",
+        "out": "5\n"
+      },
+      {
+        "in": "1 0\n",
+        "out": "1\n"
+      }
     ]
   },
   {
@@ -384,6 +402,24 @@ window.PROBLEMS = [
       {
         "type": "code",
         "text": "\n    }\n}"
+      }
+    ],
+    "tests": [
+      {
+        "in": "3 1\n",
+        "out": "1 \n2 \n3 \n"
+      },
+      {
+        "in": "4 2\n",
+        "out": "1 2 \n1 3 \n1 4 \n2 1 \n2 3 \n2 4 \n3 1 \n3 2 \n3 4 \n4 1 \n4 2 \n4 3 \n"
+      },
+      {
+        "in": "3 3\n",
+        "out": "1 2 3 \n1 3 2 \n2 1 3 \n2 3 1 \n3 1 2 \n3 2 1 \n"
+      },
+      {
+        "in": "1 1\n",
+        "out": "1 \n"
       }
     ]
   },
@@ -654,6 +690,24 @@ window.PROBLEMS = [
         "type": "code",
         "text": "\n    }\n}"
       }
+    ],
+    "tests": [
+      {
+        "in": "4 5 1\n1 2\n1 3\n1 4\n2 4\n3 4\n",
+        "out": "1 2 4 3 \n1 2 3 4 \n"
+      },
+      {
+        "in": "5 5 3\n5 4\n5 2\n1 2\n3 4\n3 1\n",
+        "out": "3 1 2 5 4 \n3 1 4 2 5 \n"
+      },
+      {
+        "in": "5 2 1\n1 2\n4 5\n",
+        "out": "1 2 \n1 2 \n"
+      },
+      {
+        "in": "1 0 1\n",
+        "out": "1 \n1 \n"
+      }
     ]
   },
   {
@@ -780,6 +834,24 @@ window.PROBLEMS = [
         "type": "code",
         "text": "\n        System.out.println(count);\n    }\n}"
       }
+    ],
+    "tests": [
+      {
+        "in": "10 4200\n1\n5\n10\n50\n100\n500\n1000\n5000\n10000\n50000\n",
+        "out": "6\n"
+      },
+      {
+        "in": "10 4790\n1\n5\n10\n50\n100\n500\n1000\n5000\n10000\n50000\n",
+        "out": "12\n"
+      },
+      {
+        "in": "3 3\n1\n5\n10\n",
+        "out": "3\n"
+      },
+      {
+        "in": "1 7\n1\n",
+        "out": "7\n"
+      }
     ]
   },
   {
@@ -897,6 +969,24 @@ window.PROBLEMS = [
       {
         "type": "code",
         "text": "\n        System.out.println(sum);\n    }\n}"
+      }
+    ],
+    "tests": [
+      {
+        "in": "3\n10\n20\n40\n",
+        "out": "100\n"
+      },
+      {
+        "in": "4\n5\n5\n5\n5\n",
+        "out": "40\n"
+      },
+      {
+        "in": "5\n30\n10\n20\n40\n10\n",
+        "out": "240\n"
+      },
+      {
+        "in": "1\n7\n",
+        "out": "0\n"
       }
     ]
   },
@@ -1062,6 +1152,24 @@ window.PROBLEMS = [
       {
         "type": "code",
         "text": "\n        return sum;\n    }\n}"
+      }
+    ],
+    "tests": [
+      {
+        "in": "55-50+40\n",
+        "out": "-35\n"
+      },
+      {
+        "in": "00009-00009\n",
+        "out": "0\n"
+      },
+      {
+        "in": "10+20+30+40\n",
+        "out": "100\n"
+      },
+      {
+        "in": "5\n",
+        "out": "5\n"
       }
     ]
   },
@@ -1274,6 +1382,24 @@ window.PROBLEMS = [
       {
         "type": "code",
         "text": "\n            }\n        }\n    }\n}"
+      }
+    ],
+    "tests": [
+      {
+        "in": "4 4 2 1\n1 2\n1 3\n2 3\n2 4\n",
+        "out": "4\n"
+      },
+      {
+        "in": "4 3 2 1\n1 2\n1 3\n1 4\n",
+        "out": "-1\n"
+      },
+      {
+        "in": "4 4 1 1\n1 2\n1 3\n2 3\n2 4\n",
+        "out": "2\n3\n"
+      },
+      {
+        "in": "3 2 0 2\n1 2\n2 3\n",
+        "out": "2\n"
       }
     ]
   },
@@ -1508,6 +1634,20 @@ window.PROBLEMS = [
         "type": "code",
         "text": "\n    }\n\n    // 두 원소가 같은 집합인지 확인\n    public static boolean checkSame(int a, int b) {\n        a = find(a);\n        b = find(b);\n        if (a == b) {\n            return true;\n        }\n        return false;\n    }\n}"
       }
+    ],
+    "tests": [
+      {
+        "in": "7 8\n0 1 3\n1 1 7\n0 7 6\n1 7 1\n0 3 7\n0 4 2\n0 1 1\n1 1 1\n",
+        "out": "no\nno\nyes\n"
+      },
+      {
+        "in": "3 3\n1 1 2\n0 1 2\n1 2 1\n",
+        "out": "no\nyes\n"
+      },
+      {
+        "in": "1 1\n1 1 1\n",
+        "out": "yes\n"
+      }
     ]
   },
   {
@@ -1690,6 +1830,24 @@ window.PROBLEMS = [
       {
         "type": "code",
         "text": "\n        }\n    }\n}"
+      }
+    ],
+    "tests": [
+      {
+        "in": "3 2\n1 3\n2 3\n",
+        "out": "1 2 3 "
+      },
+      {
+        "in": "4 2\n4 2\n3 1\n",
+        "out": "3 4 1 2 "
+      },
+      {
+        "in": "3 0\n",
+        "out": "1 2 3 "
+      },
+      {
+        "in": "1 0\n",
+        "out": "1 "
       }
     ]
   },
@@ -1922,6 +2080,24 @@ window.PROBLEMS = [
       {
         "type": "code",
         "text": "\n    }\n}\n\n// 간선 정보를 저장하기 위한 클래스\n// s: 시작 정점, e: 끝 정점, v: 가중치\nclass pEdge implements Comparable<pEdge> {\n    int s;\n    int e;\n    int v;\n\n    pEdge(int s, int e, int v) {\n        this.s = s;\n        this.e = e;\n        this.v = v;\n    }\n\n    // 가중치 오름차순이 되도록 정렬 기준 설정\n    @Override\n    public int compareTo(pEdge o) {\n        // this.v - o.v 는 오버플로우 가능성이 있어서 Integer.compare 권장\n        return Integer.compare(this.v, o.v);\n    }\n}"
+      }
+    ],
+    "tests": [
+      {
+        "in": "3 3\n1 2 1\n2 3 2\n1 3 3\n",
+        "out": "3\n"
+      },
+      {
+        "in": "4 5\n1 2 4\n1 3 1\n2 3 2\n3 4 5\n2 4 3\n",
+        "out": "6\n"
+      },
+      {
+        "in": "4 5\n1 2 1\n1 2 1\n2 3 1\n3 4 1\n1 4 1\n",
+        "out": "3\n"
+      },
+      {
+        "in": "1 0\n",
+        "out": "0\n"
       }
     ]
   },
@@ -2212,6 +2388,20 @@ window.PROBLEMS = [
       {
         "type": "code",
         "text": "\n        }\n    }\n}"
+      }
+    ],
+    "tests": [
+      {
+        "in": "15\n1 2\n1 3\n2 4\n3 7\n6 2\n3 8\n4 9\n2 5\n5 11\n7 13\n10 4\n11 15\n12 5\n14 7\n6\n6 11\n10 9\n2 6\n7 6\n8 13\n8 15\n",
+        "out": "2\n4\n2\n1\n3\n1\n"
+      },
+      {
+        "in": "5\n1 2\n2 3\n3 4\n4 5\n3\n5 3\n4 5\n1 5\n",
+        "out": "3\n4\n1\n"
+      },
+      {
+        "in": "1\n1\n1 1\n",
+        "out": "1\n"
       }
     ]
   }

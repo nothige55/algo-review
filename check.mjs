@@ -30,6 +30,12 @@ for (const p of P) {
   if (!Array.isArray(p.pseudo) || p.pseudo.some((l) => typeof l.indent !== "number" || typeof l.text !== "string" || !l.text))
     err(p.id, "pseudo 형식 오류");
 
+  if (!Array.isArray(p.tests) || p.tests.length < 2) err(p.id, "tests 2개 이상 필요");
+  else for (const t of p.tests) {
+    if (typeof t.in !== "string" || !t.in || !t.in.endsWith("\n")) err(p.id, "tests.in은 \\n으로 끝나는 비어있지 않은 문자열");
+    if (t.out !== undefined && typeof t.out !== "string") err(p.id, "tests.out은 문자열");
+  }
+
   const ids = new Set();
   let full = "", nChecks = 0, nBlank = 0;
   for (const seg of p.code) {
