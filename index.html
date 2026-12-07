@@ -50,11 +50,15 @@ main.wide{max-width:1400px}
 .pseudo>summary{cursor:pointer;font-weight:600}
 .pseudo .sm{margin:8px 0;font-size:14px}
 .pline{display:flex;font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap}
+.pblock{position:relative;border-left:3px solid transparent;margin-left:-6px;padding-left:3px;border-radius:3px;outline:none}
+.pblock:hover,.pblock:focus-within{border-left-color:var(--accent);background:var(--accent-bg)}
+.pblock .ph{display:none;position:absolute;right:4px;top:2px;border:1px solid var(--line);border-radius:999px;padding:0 6px;font-size:11px;line-height:16px;color:var(--muted);background:#fff;cursor:help}
+.pblock:hover .ph,.pblock:focus-within .ph{display:block;border-color:var(--accent);color:var(--accent)}
 .pline .n{flex:none;width:2.2em;text-align:right;margin-right:10px;color:var(--muted);user-select:none}
-.cwrap.hidep .pseudo{display:none}
 @media(min-width:1000px){
-  .cwrap.two{display:grid;grid-template-columns:38% 1fr;gap:16px;align-items:start}
-  .cwrap.two.hidep{grid-template-columns:1fr}
+  .cwrap.two{display:grid;grid-template-columns:clamp(280px,34%,420px) minmax(0,1fr);gap:16px;align-items:start}
+  .cwrap.two.hidep{grid-template-columns:minmax(0,1fr)}
+  .cwrap.two.hidep .pseudo{position:static;max-height:none}
   .pseudo{position:sticky;top:calc(var(--hh) + 10px);max-height:calc(100vh - var(--hh) - 26px);overflow:auto;margin-bottom:0}
 }
 /* 사이드바 레이아웃 */
@@ -85,12 +89,22 @@ main.wide{max-width:1400px}
 button.chip{padding:3px 12px;border-radius:14px;min-width:40px;background:#eef0f3;color:var(--muted)}
 button.chip.ok{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}button.chip.ng{background:var(--ng-bg);border-color:var(--ng);color:var(--ng)}
 /* code */
-.codeflow{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--card)}
+.codeflow{border:1px solid var(--line);border-radius:8px;background:var(--card)}
+.codeflow>:first-child{border-radius:7px 7px 0 0}.codeflow>:last-child{border-radius:0 0 7px 7px}
 .codeflow .CodeMirror{height:auto;font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:transparent}
 .codeflow .ro .CodeMirror{background:#fafbfc}
+.codeflow .ro .CodeMirror-lines{padding:2px 0}
 .blank{border-left:4px solid var(--accent);background:var(--accent-bg);padding:8px 12px;margin:0}
 .blank.ok{border-color:var(--ok);background:var(--ok-bg)}.blank.ng{border-color:var(--ng);background:var(--ng-bg)}
-.blank .lab{font-size:13px;font-weight:600;margin-bottom:4px}
+.blank .lab{position:relative;font-size:13px;font-weight:600;margin-bottom:4px}
+.hint{display:inline-flex;align-items:center;gap:4px;margin-left:8px;border:1px solid var(--line);border-radius:999px;padding:1px 8px;font-size:12px;font-weight:500;color:var(--muted);background:#fff;cursor:help}
+.hint:hover,.hint:focus{border-color:var(--accent);color:var(--accent);outline:none}
+.tip{position:fixed;left:0;top:0;z-index:1000;background:#18181b;color:#fafafa;border-radius:6px;padding:8px 12px;box-shadow:0 8px 24px rgba(0,0,0,.25);opacity:0;visibility:hidden;transform:scale(.96);transition:opacity .12s,transform .12s,visibility .12s}
+.tip.on{opacity:1;visibility:visible;transform:none}
+.tip.t{transform-origin:bottom}.tip.b{transform-origin:top}.tip.r{transform-origin:left}.tip.l{transform-origin:right}
+.tip pre{margin:0;white-space:pre;max-width:min(640px,calc(100vw - 40px));max-height:60vh;overflow:auto;font:12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.tip .ar{position:absolute;width:8px;height:8px;background:#18181b;transform:rotate(45deg)}
+@media(prefers-reduced-motion:reduce){.tip{transition:none;transform:none}}
 .blank .ed .CodeMirror{border:1px solid var(--line);border-radius:6px;background:#fff;min-height:36px}
 .res{margin:6px 0;font-size:14px}.res.ok{color:var(--ok)}.res.ng{color:var(--ng)}.res ul{margin:2px 0;padding-left:20px}
 .cmpcols{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
@@ -129,6 +143,7 @@ details.sub pre{margin:0 0 8px;padding:8px 10px;background:#fff;border:1px solid
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
 <script src="methods.js"></script>
 <script src="data.js"></script>
+<script src="judge.js"></script>
 <script src="concepts.js"></script>
 <script>
 /* ============ 순수 함수 (채점) ============ */
@@ -147,12 +162,6 @@ function gradeQuiz(q,input){
   }
   const f=s=>String(s).trim().replace(/\s+/g,' ');
   return q.answers.some(x=>f(x)===f(input));
-}
-function lineDiff(mine,ans){
-  const nl=l=>l.replace(/\s+/g,'');
-  const ml=mine.replace(/\n+$/,'').split('\n'),al=ans.replace(/\n+$/,'').split('\n');
-  const ms=new Set(ml.map(nl)),as=new Set(al.map(nl));
-  return {mine:ml.map(t=>({t,d:nl(t)!==''&&!as.has(nl(t))})),ans:al.map(t=>({t,d:nl(t)!==''&&!ms.has(nl(t))}))};
 }
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 
@@ -197,7 +206,7 @@ function clearAns(k){delete pend[k];delete S.answers[k];save();refreshUI();}
 const isOk=v=>v==='ok'||v==='self-ok';
 const isNg=v=>v==='ng'||v==='self-ng';
 const STATUS={ok:['정답','ok'],'self-ok':['맞음(자기 채점)','ok'],ng:['오답','ng'],'self-ng':['틀림(자기 채점)','ng']};
-const TABL={concept:'개념',summary:'문제',write:'수도코드 보며 작성',blank:'빈칸 채우기'};
+const TABL={concept:'개념',summary:'문제',write:'슈도코드 보며 작성',blank:'빈칸 채우기'};
 const fmtAt=t=>new Date(t).toLocaleString('ko-KR');
 
 /* ============ 문항 키 · 내보내기 · 불러오기 ============ */
@@ -261,6 +270,14 @@ function selfCheck(P){
   t(gradeQuiz({type:'write',answers:['pq.poll()']},'pq . poll();'),'quiz write ; 무시');
   t(gradeQuiz({type:'output',answers:['7 3']},' 7   3\n'),'quiz output 공백');
   t(!gradeQuiz({type:'output',answers:['7 3']},'73'),'quiz output 오답');
+  if(window.Judge){const I=Judge.instrument;
+    t(I('while(x<3)').includes('Harness.t()&&(x<3)'),'계측: while');
+    t(I('for(;;)')==='for(;Harness.t();)','계측: for(;;)');
+    t(I('for(int i=0;i<n;i++)')==='for(int i=0;Harness.t()&&(i<n);i++)','계측: for 조건');
+    t(I('for(int x: a)')==='for(int x: a)','계측: 향상된 for 불변');
+    t(I('s="while(";')==='s="while(";'&&I('// for(;;)\nx;')==='// for(;;)\nx;'&&I('/* while(1) */')==='/* while(1) */','계측: 문자열·주석 불변');
+    t(I('while((a=f(b))!=0)')==='while(Harness.t()&&((a=f(b))!=0))','계측: 중첩 괄호');
+    const m='for(int i=0;\n i<n;\n i++){\n while(q>0){}\n}\n';t(I(m).split('\n').length===m.split('\n').length,'계측: 줄 수 유지');}
   P.forEach(p=>p.code.forEach(s=>{if(s.type!=='blank')return;
     if(!gradeBlank(s,s.answer).ok)console.warn('모범답안이 자기 checks 실패:',p.id,s.id);
     if(gradeBlank(s,'').ok)console.warn('빈 답이 통과함:',p.id,s.id);}));
@@ -293,6 +310,39 @@ function h(tag,attrs,...kids){
     else if(v!==false&&v!=null)e.setAttribute(k,v);}
   for(const c of kids.flat(9)){if(c==null||c===false)continue;e.append(c.nodeType?c:document.createTextNode(c));}
   return e;
+}
+// 공용 툴팁(body 고정 배치): 트리거 위/옆에 띄우고 공간이 모자라면 반대편으로 뒤집는다
+let tipEl,tipPre,tipAr,tipCur,tipT;
+function tipHide(){clearTimeout(tipT);tipCur=null;if(tipEl)tipEl.classList.remove('on');}
+function tipShow(el,text,side){
+  if(!tipEl){
+    tipPre=h('pre');tipAr=h('div',{class:'ar'});tipEl=h('div',{class:'tip',role:'tooltip'},tipPre,tipAr);
+    document.body.append(tipEl);
+    tipEl.addEventListener('mouseenter',()=>clearTimeout(tipT));
+    tipEl.addEventListener('mouseleave',()=>{tipT=setTimeout(tipHide,100);});
+    addEventListener('scroll',e=>{if(!tipEl.contains(e.target))tipHide();},true);
+    addEventListener('resize',tipHide);
+    addEventListener('keydown',e=>{if(e.key==='Escape')tipHide();});
+  }
+  tipCur=el;tipPre.textContent=text;tipEl.classList.remove('on');
+  const r=el.getBoundingClientRect(),w=tipEl.offsetWidth,hh=tipEl.offsetHeight,vw=innerWidth,vh=innerHeight,M=8,G=8;
+  const fit={top:r.top-G-hh>=M,bottom:r.bottom+G+hh<=vh-M,right:r.right+G+w<=vw-M,left:r.left-G-w>=M};
+  const order={top:['top','bottom'],bottom:['bottom','top'],right:['right','top','bottom'],left:['left','top','bottom']}[side]||['top','bottom'];
+  const s=order.find(k=>fit[k])||order[0],cl=(v,a,b)=>Math.max(a,Math.min(v,Math.max(a,b)));
+  let x,y;
+  if(s==='top'||s==='bottom'){x=cl(r.left+r.width/2-w/2,M,vw-M-w);y=cl(s==='top'?r.top-G-hh:r.bottom+G,M,vh-M-hh);}
+  else{y=cl(r.top+r.height/2-hh/2,M,vh-M-hh);x=cl(s==='right'?r.right+G:r.left-G-w,M,vw-M-w);}
+  tipEl.style.left=x+'px';tipEl.style.top=y+'px';
+  const a=tipAr.style;a.left=a.right=a.top=a.bottom='';
+  if(s==='top'||s==='bottom'){a.left=cl(r.left+r.width/2-x-4,8,w-16)+'px';a[s==='top'?'bottom':'top']='-4px';}
+  else{a.top=cl(r.top+r.height/2-y-4,8,hh-16)+'px';a[s==='right'?'left':'right']='-4px';}
+  tipEl.className='tip '+s[0]+' on';
+}
+function tip(el,getText,side){
+  const show=()=>{clearTimeout(tipT);if(tipCur===el)return;tipT=setTimeout(()=>tipShow(el,getText(),side),tipCur?0:150);};
+  const hide=()=>{clearTimeout(tipT);tipT=setTimeout(tipHide,100);};
+  el.addEventListener('mouseenter',show);el.addEventListener('focus',show);
+  el.addEventListener('mouseleave',hide);el.addEventListener('blur',tipHide);
 }
 let mounts=[];
 const ui={fns:[]};  // 채점 때마다 다시 칠할 화면 조각(배지·사이드바 점·칩)
@@ -436,7 +486,7 @@ function viewProblem(id,tab){
   const i=P().findIndex(p=>p.id===id),p=P()[i];
   if(!p)return null;
   const prev=P()[i-1],next=P()[i+1];
-  const tabs=(C().length?[['concept','개념']]:[]).concat([['summary','문제'],['write','수도코드 보며 작성'],['blank','빈칸 채우기']]);
+  const tabs=(C().length?[['concept','개념']]:[]).concat([['summary','문제'],['write','슈도코드 보며 작성'],['blank','빈칸 채우기']]);
   if(tab==='code')tab='blank';
   if(!tab)tab=S.tab[id];
   if(!tabs.some(t=>t[0]===tab))tab=tabs[0][0];
@@ -484,28 +534,73 @@ function viewSummary(p){
 }
 
 /* ---- 슈도코드 패널 + 코드 ---- */
-function pseudoLayout(p,right,note){
-  const HK='algo-pseudo-hide';let hide=false;try{hide=localStorage.getItem(HK)==='1';}catch(e){}
+const pline=(l,k)=>h('div',{class:'pline'},h('span',{class:'n'},k+1),h('span',{style:'padding-left:'+(l.indent*22)+'px'},l.text));
+// blocks가 있으면 블럭 단위로 묶어 호버 시 모범 코드를 힌트로 보인다
+function plines(ps,blocks){
+  if(!Array.isArray(blocks)||!blocks.length)return ps.map(pline);
+  return blocks.map(b=>{const e=h('div',{class:'pblock',tabindex:'0'},ps.slice(b.from,b.to+1).map((l,i)=>pline(l,b.from+i)),h('span',{class:'ph'},'힌트'));tip(e,()=>dedent(b.code),'right');return e;});
+}
+function pseudoLayout(p,right){
+  const HK='algo-pseudo-hide',desk=()=>matchMedia('(min-width:1000px)').matches;let hide=false;try{hide=localStorage.getItem(HK)==='1';}catch(e){}
   const sm=p.summary||{};
-  const panel=h('details',{class:'pseudo',open:matchMedia('(min-width:1000px)').matches?'':false},h('summary',null,'슈도코드 (슬라이드 3단계)'),
+  const panel=h('details',{class:'pseudo',open:desk()&&!hide?'':false},h('summary',null,'슈도코드 (슬라이드 3단계)'),
     h('details',{class:'sm'},h('summary',{class:'small muted',style:'cursor:pointer'},'문제 요약 보기'),
       h('div',{style:'margin-top:6px'},sm.problem),h('div',{class:'muted',style:'margin-top:4px'},sm.io)),
-    h('div',{style:'margin-top:8px'},(p.pseudo||[]).map((l,k)=>h('div',{class:'pline'},h('span',{class:'n'},k+1),h('span',{style:'padding-left:'+(l.indent*22)+'px'},l.text)))));
+    h('div',{style:'margin-top:8px'},plines(p.pseudo||[],p.blocks)));
   const wrap=h('div',{class:'cwrap two'+(hide?' hidep':'')},panel,right);
-  const tg=h('button',{onclick:()=>{hide=!hide;wrap.classList.toggle('hidep',hide);tg.textContent=hide?'슈도코드 보이기':'슈도코드 숨기기';try{localStorage.setItem(HK,hide?'1':'0');}catch(e){}}},hide?'슈도코드 보이기':'슈도코드 숨기기');
-  return h('div',null,h('div',{class:'row',style:'margin-bottom:10px'},tg,h('span',{class:'muted small'},note)),wrap);
+  panel.addEventListener('toggle',()=>{if(!desk())return;hide=!panel.open;wrap.classList.toggle('hidep',hide);try{localStorage.setItem(HK,hide?'1':'0');}catch(e){}});
+  return wrap;
 }
+/* ---- 실제 채점 (컴파일 + 테스트 실행, 안 되면 정규식으로 대체) ---- */
+const realOK=p=>Array.isArray(p.tests)&&p.tests.length>0&&p.tests.every(t=>t&&typeof t.out==='string');
+const assembleAll=(p,codes)=>p.code.map(s=>s.type==='blank'?codes[s.id]:s.text).join('');
+const classOf=(src,p)=>(/public\s+class\s+(\w+)/.exec(src)||[])[1]||p.className;
+// 채점 가능하면 판정 객체, 아니면 null (패턴 채점으로 대체). 준비 중이면 note()로 안내하고 기다린다.
+async function runJudge(p,src,note){
+  if(!window.Judge||!realOK(p))return null;
+  if(Judge.status!=='ready'&&Judge.status!=='off'&&note)note();
+  try{if(!await Judge.ready())return null;return await Judge.judge(classOf(src,p),src,p.tests);}
+  catch(e){console.warn('Judge 실패, 패턴 채점으로 대체:',e);return null;}
+}
+function judgeBadge(p){
+  const e=h('span',{class:'muted small'}),off=()=>{e.textContent='패턴 채점 모드 (컴파일러 사용 불가)';e.title='http(s)로 열어야 브라우저 컴파일러를 쓸 수 있습니다. 지금은 정규식 패턴으로 채점합니다.';};
+  if(!window.Judge||!realOK(p)){off();return e;}
+  Judge.warm();
+  const paint=s=>{e.textContent=s==='ready'?'컴파일러 준비됨':s==='off'?'':'컴파일러 준비 중…';e.title='';if(s==='off')off();};
+  Judge.onStatus(s=>{paint(s);return e.isConnected;});
+  return e;
+}
+const cap=t=>t.length>2000?t.slice(0,2000)+'…':t;
+function verdictNodes(r,blank){
+  const pre=t=>h('pre',{class:'cmp',style:'padding:6px 10px;white-space:pre-wrap;max-height:240px;overflow:auto;color:var(--text)'},t===''?' ':cap(t));
+  const col=(t,x)=>h('div',null,h('h4',null,t),pre(x));
+  const V=r.verdict,L={ok:'✓ 통과',ng:'✗ 틀림',RE:'런타임 에러',TLE:'시간 초과',OLE:'출력 초과',skip:'실행 안 함'};
+  const head=V==='AC'?['맞았습니다 ('+r.passed+'/'+r.total+' 테스트 통과)']
+    :V==='WA'?['틀렸습니다 ('+(r.idx+1)+'번째 테스트)']
+    :V==='CE'?['컴파일 에러',pre(r.message),blank?h('div',{class:'muted small'},'줄 번호는 전체 코드 기준'):'']
+    :V==='RE'?['런타임 에러 ('+(r.idx+1)+'번째 테스트)',pre(r.message.split('\n').slice(0,15).join('\n')),r.got?h('div',null,h('h4',null,'에러 전까지의 출력'),pre(r.got)):'']
+    :V==='TLE'?['시간 초과 (무한 루프 의심)']:['출력 초과'];
+  if(!r.cases||!r.cases.length)return head;
+  const det=h('details',{class:'sub'},h('summary',null,'테스트 케이스 (통과 '+r.cases.filter(c=>c.status==='ok').length+'/'+r.cases.length+')'),
+    ...r.cases.map((c,i)=>h('div',{style:'margin-bottom:10px'},
+      h('div',{style:'font-weight:600;color:var(--'+(c.status==='ok'?'ok':c.status==='skip'?'muted':'ng')+')'},'테스트 '+(i+1)+'  '+L[c.status]),
+      h('div',{class:'cmpcols',style:'grid-template-columns:1fr 1fr 1fr'},col('입력',c.input),col('기대 출력',c.expected),col('내 출력',c.status==='skip'?'-':c.got)))));
+  if(V!=='AC')det.open=true;
+  return [...head,det];
+}
+const dedent=t=>{const ls=t.replace(/^\n+|\s+$/g,'').split('\n'),m=Math.min(...ls.filter(l=>l.trim()).map(l=>l.match(/^ */)[0].length));return ls.map(l=>l.slice(m)).join('\n');};
+const noteNodes=items=>items.length?h('div',{class:'muted small',style:'margin-top:6px'},'참고: 모범 답안과 다른 점',h('ul',null,items)):'';
 /* ---- 빈칸 채우기 ---- */
 function viewBlank(p){
-  const regs=[],ctx={paint:()=>{}};
+  const regs=[],ctx={paint:()=>{},gradeAll:()=>{}};
   const flow=h('div',{class:'codeflow'});
   p.code.forEach(seg=>{
     if(seg.type==='code'){
-      const text=seg.text.replace(/\n+$/,'');if(!text.trim())return;
+      const text=seg.text.replace(/^(?:[ \t]*\n)+/,'').replace(/\s+$/,'');if(!text.trim())return;
       const host=h('div',{class:'ro'});flow.append(host);roCM(host,text);
     }else flow.append(blankView(p,seg,regs,ctx));
   });
-  const sum=h('span',{class:'res'});
+  const sum=h('span',{class:'res'}),out=h('div',{class:'res'});
   regs.forEach(r=>{r.chip=h('button',{class:'chip',type:'button',title:r.b.label,onclick:()=>r.focus()},r.b.id);});
   ctx.paint=()=>{
     let ok=0,ng=0;
@@ -513,89 +608,97 @@ function viewBlank(p){
     sum.className='res '+(regs.length&&ok===regs.length?'ok':ng?'ng':'');sum.textContent=ok+' / '+regs.length+' 빈칸 정답';
   };
   ctx.paint();
+  let busy=false;
+  const gbtn=h('button',{class:'pri',onclick:()=>gradeAll()},'전체 채점');
+  const failNotes=bad=>noteNodes(bad.map(x=>h('li',null,'['+x.b.id+'] '+x.b.label,h('ul',null,x.g.hints.map(t=>h('li',null,t))))));
+  async function gradeAll(){
+    if(busy)return;
+    const codes={};regs.forEach(r=>{codes[r.b.id]=r.val();});
+    const empty=regs.filter(r=>!codes[r.b.id].trim()).map(r=>r.b.id);
+    if(empty.length){out.className='res ng';out.replaceChildren('비어 있는 빈칸: '+empty.join(', '));return;}
+    busy=true;gbtn.disabled=true;out.className='res';out.replaceChildren('채점 중…');
+    try{
+      const gs=regs.map(r=>({b:r.b,g:gradeBlank(r.b,codes[r.b.id])}));
+      const r=await runJudge(p,assembleAll(p,codes),()=>out.replaceChildren('컴파일러 준비 중…'));
+      const bad=gs.filter(x=>!x.g.ok);
+      if(r){
+        const ok=r.verdict==='AC';
+        regs.forEach(x=>submit(x.key,codes[x.b.id],ok?'ok':'ng'));
+        out.className='res '+(ok?'ok':'ng');out.replaceChildren(...verdictNodes(r,true),failNotes(bad));
+      }else{
+        gs.forEach(x=>submit(p.id+':'+x.b.id,codes[x.b.id],x.g.ok?'ok':'ng'));
+        out.className='res '+(bad.length?'ng':'ok');
+        out.replaceChildren((gs.length-bad.length)+' / '+gs.length+' 빈칸 정답 (패턴 채점)',failNotes(bad));
+      }
+      regs.forEach(x=>x.paint());ctx.paint();
+    }finally{busy=false;gbtn.disabled=false;}
+  }
+  ctx.gradeAll=gradeAll;
   const right=h('div',null,
-    h('div',{class:'btool'},regs.map(r=>r.chip),h('button',{class:'pri',onclick:()=>regs.forEach(r=>r.grade(true))},'전체 채점'),sum),flow);
-  return pseudoLayout(p,right,'파란 칸에 코드를 채우세요. 주석과 공백은 채점에서 무시되고, 변수명은 스켈레톤과 같아야 합니다. Ctrl/⌘+Enter로 채점.');
+    h('div',{class:'btool'},regs.map(r=>r.chip),gbtn,sum,judgeBadge(p)),out,flow);
+  return h('div',null,h('div',{class:'muted small',style:'margin-bottom:10px'},'빈칸을 모두 채우고 전체 채점하세요. 힌트 보기에 마우스를 올리면 정답이 보입니다. Ctrl/⌘+Enter로 채점.'),right);
 }
 function gradeWrite(p,code){
   const bad=blanksOf(p).map(b=>({b,r:gradeBlank(b,code)})).filter(x=>!x.r.ok);
   return {ok:bad.length===0,pass:blanksOf(p).length-bad.length,total:blanksOf(p).length,bad};
 }
-function showDiff(cmp,mine,ans,onMark){
-  const d=lineDiff(mine,ans);
-  const col=(t,a)=>h('div',null,h('h4',null,t),h('pre',{class:'cmp'},a.map(l=>h('span',{class:l.d?'d':''},l.t||' '))));
-  cmp.replaceChildren(h('div',{class:'cmpcols'},col('내 답',d.mine),col('모범 답안',d.ans)),
-    h('div',{class:'muted small',style:'margin-top:4px'},'노란 줄은 공백을 무시하고 비교했을 때 상대편에 없는 줄입니다. 실제로 맞게 썼다면 직접 표시하세요.'),
-    h('div',{class:'row',style:'margin-top:6px'},
-      h('button',{class:'okb',onclick:()=>onMark('self-ok')},'내가 맞음 ○'),
-      h('button',{class:'ngb',onclick:()=>onMark('self-ng')},'틀림 ✗')));
-}
-/* ---- 수도코드 보며 작성 ---- */
+/* ---- 슈도코드 보며 작성 ---- */
 function viewWrite(p){
   const key=p.id+':write';
-  const host=h('div',{class:'ed',style:'min-height:420px'}),res=h('div',{class:'res'}),cmp=h('div');
-  const status=h('span',{class:'tag none'},'미풀이'),when=h('div',{class:'muted small',style:'margin-bottom:4px'});
-  let cm=null,shown=false;
+  const host=h('div',{class:'ed',style:'min-height:420px;border:1px solid var(--line);border-radius:8px;overflow:hidden'}),res=h('div',{class:'res'});
+  const status=h('span',{class:'tag none'},'미풀이'),when=h('span',{class:'muted small'});
+  let cm=null;
   const val=()=>cm?cm.getValue():'';
   function paint(){const a=ans(key),st=STATUS[a.res];status.className='tag '+(st?st[1]:'none');status.textContent=st?st[0]:'미풀이';
     when.textContent=a.at?'마지막 채점: '+fmtAt(a.at):'';}
-  function grade(){
-    const r=gradeWrite(p,val());submit(key,val(),r.ok?'ok':'ng');paint();
-    res.className='res '+(r.ok?'ok':'ng');
-    res.replaceChildren(r.pass+' / '+r.total+' 핵심 로직 통과'+(r.ok?' - 정답입니다.':''),
-      r.ok?'':h('ul',null,r.bad.map(x=>h('li',null,'['+x.b.id+'] '+x.b.label,h('ul',null,x.r.hints.map(t=>h('li',null,t)))))));
+  let busy=false;
+  async function grade(){
+    if(busy)return;
+    const code=val(),rx=gradeWrite(p,code);
+    busy=true;gbtn.disabled=true;res.className='res';res.replaceChildren('채점 중…');
+    let r=null;
+    try{r=await runJudge(p,code,()=>res.replaceChildren('컴파일러 준비 중…'));}finally{busy=false;gbtn.disabled=false;}
+    const ok=r?r.verdict==='AC':rx.ok;
+    submit(key,code,ok?'ok':'ng');paint();
+    res.className='res '+(ok?'ok':'ng');
+    const note=h('ul',null,rx.bad.map(x=>h('li',null,'['+x.b.id+'] '+x.b.label,h('ul',null,x.r.hints.map(t=>h('li',null,t))))));
+    if(r)res.replaceChildren(...verdictNodes(r,false),noteNodes(rx.bad.length?[note]:[]));
+    else res.replaceChildren(rx.pass+' / '+rx.total+' 핵심 로직 통과'+(rx.ok?' - 정답입니다.':'')+' (패턴 채점)',rx.ok?'':note);
   }
-  const right=h('div',null,h('div',{class:'blank'},h('div',{class:'lab'},'전체 코드 ',status),when,host,res,
-    h('div',{class:'row'},
-      h('button',{class:'pri',onclick:grade},'채점'),
-      h('button',{onclick:()=>{shown=!shown;cmp.replaceChildren();if(shown)showDiff(cmp,val(),fullAnswer(p),v=>{mark(key,v);paint();});}},'모범 답안 보기'),
-      h('button',{onclick:()=>{if(cm&&confirm('작성한 코드를 지우고 처음부터 시작할까요?')){cm.setValue(writeShell(p));cm.setCursor({line:5,ch:8});}}},'처음부터')),cmp));
+  const gbtn=h('button',{class:'pri',onclick:grade},'채점');
+  const right=h('div',null,
+    h('div',{class:'btool'},gbtn,h('button',{onclick:()=>{if(cm&&confirm('작성한 코드를 지우고 처음부터 시작할까요?')){cm.setValue(writeShell(p));cm.setCursor({line:5,ch:8});}}},'처음부터'),judgeBadge(p),status,when),
+    res,host);
   mounts.push(()=>{
     if(!window.CodeMirror)return;
     const a=ans(key),restored=a.draft!=null||a.code!=null;
-    cm=CodeMirror(host,Object.assign({},cmBase,{value:a.draft!=null?a.draft:a.code!=null?a.code:writeShell(p),extraKeys:tabKeys(grade)}));
+    cm=CodeMirror(host,Object.assign({},cmBase,{lineWrapping:true,value:a.draft!=null?a.draft:a.code!=null?a.code:writeShell(p),extraKeys:tabKeys(grade)}));
     cm.getWrapperElement().style.minHeight='420px';
     if(!restored)cm.setCursor({line:5,ch:8});
     cm.on('change',()=>setDraft(key,cm.getValue()));
   });
   paint();
-  return pseudoLayout(p,right,'슈도코드를 보며 main 안에 전체 로직을 직접 작성하세요. 핵심 로직이 들어 있는지 규칙으로 채점하며, 변수명은 슈도코드·모범 답안과 같게 쓰는 게 안전합니다. Ctrl/⌘+Enter로 채점.');
+  return pseudoLayout(p,h('div',null,h('div',{class:'muted small',style:'margin-bottom:10px'},'슈도코드를 보며 main 안에 전체 코드를 작성하세요. 블럭에 마우스를 올리면 해당 부분 코드가 힌트로 보입니다. Ctrl/⌘+Enter로 채점.'),right));
 }
 function blankView(p,b,regs,ctx){
   const key=p.id+':'+b.id,def=' '.repeat(b.indent||0);
   const status=h('span',{class:'tag none'},'미풀이');
-  const host=h('div',{class:'ed'}),res=h('div',{class:'res'}),cmp=h('div');
-  const nextBtn=h('button',{hidden:'',onclick:()=>{const j=regs.indexOf(reg),n=regs.slice(j+1).find(x=>!isOk(ans(x.key).res));if(n)n.focus();}},'다음 빈칸 →');
-  const box=h('div',{class:'blank'},h('div',{class:'lab'},'['+b.id+'] '+b.label+' ',status),host,res,
-    h('div',{class:'row'},
-      h('button',{onclick:()=>grade()},'채점'),
-      h('button',{onclick:()=>toggle()},'정답 보기'),
-      h('button',{onclick:()=>{if(confirm('['+b.id+'] 빈칸을 비울까요? 작성한 코드와 채점 결과가 지워집니다.')){
-        clearAns(key);if(cm){cm.setValue(def);cm.setCursor({line:0,ch:def.length});}res.replaceChildren();res.className='res';cmp.replaceChildren();shown=false;nextBtn.hidden=true;paint();}}},'비우기'),
-      nextBtn),cmp);
-  let cm=null,shown=false;
-  const reg={b,key,grade,focus:()=>{box.scrollIntoView({block:'center',behavior:'smooth'});if(cm)cm.focus();}};
+  const host=h('div',{class:'ed'});
+  const hint=h('span',{class:'hint',tabindex:'0'},'힌트 보기');tip(hint,()=>dedent(b.answer),'top');
+  const box=h('div',{class:'blank'},h('div',{class:'lab'},'['+b.id+'] '+b.label+' ',status,hint),host);
+  let cm=null;
+  const val=()=>cm?cm.getValue():'';
+  const reg={b,key,val,paint,focus:()=>{box.scrollIntoView({block:'center',behavior:'smooth'});if(cm)cm.focus();}};
   function paint(){
     const v=ans(key).res,st=STATUS[v];
     status.className='tag '+(st?st[1]:'none');status.textContent=st?st[0]:'미풀이';
     box.className='blank'+(isOk(v)?' ok':isNg(v)?' ng':'');
     ctx.paint();
   }
-  const val=()=>cm?cm.getValue():'';
-  function grade(quiet){
-    const r=gradeBlank(b,val());submit(key,val(),r.ok?'ok':'ng');paint();
-    res.className='res '+(r.ok?'ok':'ng');res.replaceChildren(...(r.ok?['정답입니다.']:['틀렸습니다.',h('ul',null,r.hints.map(x=>h('li',null,x)))]));
-    nextBtn.hidden=quiet===true||!r.ok||!regs.slice(regs.indexOf(reg)+1).some(x=>!isOk(ans(x.key).res));
-    return r.ok;
-  }
-  function toggle(){
-    shown=!shown;cmp.replaceChildren();if(!shown)return;
-    showDiff(cmp,val(),b.answer,v=>{mark(key,v);paint();});
-  }
   mounts.push(()=>{
     if(!window.CodeMirror){cm=null;return;}
     const a=ans(key),restored=a.draft!=null||a.code!=null;
-    cm=CodeMirror(host,Object.assign({},cmBase,{value:a.draft!=null?a.draft:a.code!=null?a.code:def,extraKeys:tabKeys(()=>grade())}));
+    cm=CodeMirror(host,Object.assign({},cmBase,{value:a.draft!=null?a.draft:a.code!=null?a.code:def,extraKeys:tabKeys(()=>ctx.gradeAll())}));
     if(!restored)cm.setCursor({line:0,ch:def.length});
     cm.on('change',()=>setDraft(key,cm.getValue()));
   });
