@@ -59,6 +59,17 @@ for (const p of P) {
     }
     if (!emptyFail) err(p.id, `${seg.id} 빈 문자열이 모든 check 통과`);
   }
+  if (!Array.isArray(p.blocks) || !p.blocks.length) err(p.id, "blocks 없음");
+  else {
+    let next = 0;
+    for (const b of p.blocks) {
+      if (b.from !== next || !(b.to >= b.from)) err(p.id, `blocks 연속/순서 오류 from=${b.from} to=${b.to} (기대 from=${next})`);
+      next = b.to + 1;
+      if (typeof b.code !== "string" || !b.code.trim()) err(p.id, `blocks code 비어 있음 (${b.from}-${b.to})`);
+      else if (!full.includes(b.code)) err(p.id, `blocks code가 모범 코드의 부분 문자열이 아님 (${b.from}-${b.to})`);
+    }
+    if (next !== p.pseudo.length) err(p.id, `blocks가 pseudo를 다 덮지 못함 (${next}/${p.pseudo.length})`);
+  }
   const o = (full.match(/\{/g) || []).length, c = (full.match(/\}/g) || []).length;
   if (o !== c) err(p.id, `중괄호 불일치 { ${o} / } ${c}`);
   console.log(`${fail === before ? "[OK]  " : "[FAIL]"} ${p.id} ${p.className}: blank ${nBlank}, check ${nChecks}, 중괄호 ${o}/${c}`);

@@ -25,6 +25,9 @@ window.PROBLEMS = [
     },
     // 슬라이드 3단계 슈도코드. 정답 순서 그대로. Parsons(줄 순서 맞추기)에 씀
     pseudo: [ { indent: 0, text: "n(노드 개수) m(에지 개수)" }, { indent: 1, text: "..." } ],
+    // 슈도코드 줄 묶음 + 해당 모범 Java 코드 발췌(호버 힌트). from/to = pseudo 인덱스(0부터, 양끝 포함)
+    // 첫 from=0, 마지막 to=pseudo.length-1, 다음 from = 이전 to+1 (빈틈·겹침 없음). code = 모범 코드의 연속 부분 문자열(들여쓰기 유지)
+    blocks: [ { from: 0, to: 2, code: "        int n = ...;" } ],
     // 4단계 코드. 슬라이드의 "직접 작성" 영역 = blank. 나머지 = code
     code: [
       { type: "code", text: "public class Link_Count {\n    ..." },   // 4칸 들여쓰기, \n 줄바꿈

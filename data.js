@@ -117,6 +117,33 @@ window.PROBLEMS = [
         "text": "}"
       }
     ],
+    "blocks": [
+      {
+        "from": 0,
+        "to": 2,
+        "code": "        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n        StringTokenizer st = new StringTokenizer(br.readLine());\n        int n = Integer.parseInt(st.nextToken());\n        int m = Integer.parseInt(st.nextToken());\n        A = new ArrayList[n + 1];\n        visited = new boolean[n + 1];"
+      },
+      {
+        "from": 3,
+        "to": 5,
+        "code": "        for (int i = 1; i < n + 1; i++) { // 인접 리스트 초기화\n            A[i] = new ArrayList<Integer>();\n        }"
+      },
+      {
+        "from": 6,
+        "to": 8,
+        "code": "        for (int i = 0; i < m; i++) {\n            st = new StringTokenizer(br.readLine());\n            int s = Integer.parseInt(st.nextToken());\n            int e = Integer.parseInt(st.nextToken());\n            A[s].add(e); // 양 방향 간선이므로 양쪽으로 간선을 더 해준다\n            A[e].add(s);\n        }"
+      },
+      {
+        "from": 9,
+        "to": 14,
+        "code": "        int count = 0;\n        for (int i = 1; i < n + 1; i++) {\n            if (!visited[i]) { // 미 방문한 정점이 없을 때까지 반복\n                count++;\n                DFS(i);\n            }\n        }\n        System.out.println(count);"
+      },
+      {
+        "from": 15,
+        "to": 20,
+        "code": "    static void DFS(int v) {\n        if (visited[v]) {\n            return;\n        }\n        visited[v] = true;\n        for (int i : A[v]) {\n            if (visited[i] == false) { // 연결 정점 중 방문하지 않았던 정점만 탐색함\n                DFS(i);\n            }\n        }\n    }"
+      }
+    ],
     "code": [
       {
         "type": "code",
@@ -330,6 +357,23 @@ window.PROBLEMS = [
       {
         "indent": 0,
         "text": "}"
+      }
+    ],
+    "blocks": [
+      {
+        "from": 0,
+        "to": 3,
+        "code": "        Scanner sc = new Scanner(System.in);\n        N = sc.nextInt();\n        M = sc.nextInt();\n        S = new int[N];\n        V = new boolean[N];\n        backtracking(0);"
+      },
+      {
+        "from": 4,
+        "to": 16,
+        "code": "    private static void backtracking(int length) {\n        if (length == M) {  // 길이가 M인 수열이 만들어진 경우\n            printArray();\n            return;\n        }\n        for (int i = 0; i < N; i++) {\n            if (!V[i]) {\n                V[i] = true;    // 수 사용여부 저장\n                S[length] = i;  // 수열에 수 사용하기\n                backtracking(length + 1);\n                V[i] = false;   // 수 반납여부 저장\n            }\n        }\n    }"
+      },
+      {
+        "from": 17,
+        "to": 23,
+        "code": "    private static void printArray() {  // 수열 내용 출력\n        for (int i = 0; i < M; i++) {\n            System.out.print(S[i] + 1 + \" \");\n        }\n        System.out.println();\n    }"
       }
     ],
     "code": [
@@ -578,6 +622,43 @@ window.PROBLEMS = [
         "text": "}"
       }
     ],
+    "blocks": [
+      {
+        "from": 0,
+        "to": 1,
+        "code": "        int N = scan.nextInt(); // 정점의 수\n        int M = scan.nextInt(); // 간선의 수\n        int Start = scan.nextInt(); // 시작점\n        A = new ArrayList[N + 1];"
+      },
+      {
+        "from": 2,
+        "to": 4,
+        "code": "        for (int i = 1; i <= N; i++) {\n            A[i] = new ArrayList<Integer>();\n        }"
+      },
+      {
+        "from": 5,
+        "to": 7,
+        "code": "        for (int i = 0; i < M; i++) {\n            int S = scan.nextInt();\n            int E = scan.nextInt();\n            A[S].add(E);\n            A[E].add(S);\n        }"
+      },
+      {
+        "from": 8,
+        "to": 11,
+        "code": "        // 방문할 수 있는 정점이 여러 개인 경우에는 번호가 작은 것을 먼저 방문하기 위해 정렬\n        for (int i = 1; i <= N; i++) {\n            Collections.sort(A[i]);\n        }"
+      },
+      {
+        "from": 12,
+        "to": 15,
+        "code": "        visited = new boolean[N + 1];  // 방문 배열 초기화\n        DFS(Start);\n        System.out.println();\n        visited = new boolean[N + 1];  // 방문 배열 초기화\n        BFS(Start);\n        System.out.println();"
+      },
+      {
+        "from": 16,
+        "to": 21,
+        "code": "    public static void DFS(int node) {\n        System.out.print(node + \" \");\n        visited[node] = true;\n        for (int i : A[node]) {\n            if (!visited[i]) {\n                DFS(i);\n            }\n        }\n    }"
+      },
+      {
+        "from": 22,
+        "to": 30,
+        "code": "    private static void BFS(int node) {\n        Queue<Integer> queue = new LinkedList<Integer>();\n        queue.add(node);\n        visited[node] = true;\n\n        while (!queue.isEmpty()) {\n            int now_node = queue.poll();\n            System.out.print(now_node + \" \");\n            for (int i : A[now_node]) {\n                if (!visited[i]) {\n                    visited[i] = true;\n                    queue.add(i);\n                }\n            }\n        }\n    }"
+      }
+    ],
     "code": [
       {
         "type": "code",
@@ -796,6 +877,28 @@ window.PROBLEMS = [
         "text": "누적된 동전 수 출력하기"
       }
     ],
+    "blocks": [
+      {
+        "from": 0,
+        "to": 1,
+        "code": "        int N = sc.nextInt();\n        int K = sc.nextInt();\n        int[] A = new int[N];"
+      },
+      {
+        "from": 2,
+        "to": 5,
+        "code": "        for (int i = 0; i < N; i++) {\n            A[i] = sc.nextInt();\n        }"
+      },
+      {
+        "from": 6,
+        "to": 12,
+        "code": "        int count = 0;\n        for (int i = N - 1; i >= 0; i--) {\n            if (A[i] <= K) {\n                count += (K / A[i]);\n                K = K % A[i];\n            }\n        }"
+      },
+      {
+        "from": 13,
+        "to": 13,
+        "code": "        System.out.println(count);"
+      }
+    ],
     "code": [
       {
         "type": "code",
@@ -930,6 +1033,28 @@ window.PROBLEMS = [
       {
         "indent": 0,
         "text": "누적된 비교 횟수 출력하기"
+      }
+    ],
+    "blocks": [
+      {
+        "from": 0,
+        "to": 1,
+        "code": "        int N = sc.nextInt(); // 카드 묶음의 수 저장\n        PriorityQueue<Integer> pq = new PriorityQueue<>();"
+      },
+      {
+        "from": 2,
+        "to": 4,
+        "code": "        for (int i = 0; i < N; i++) {\n            int data = sc.nextInt();\n            pq.add(data);\n        }"
+      },
+      {
+        "from": 5,
+        "to": 10,
+        "code": "        int data1 = 0;\n        int data2 = 0;\n        int sum = 0;\n\n        while (pq.size() != 1) {\n            data1 = pq.remove();\n            data2 = pq.remove();\n            sum += data1 + data2;\n            pq.add(data1 + data2);\n        }"
+      },
+      {
+        "from": 11,
+        "to": 11,
+        "code": "        System.out.println(sum);"
       }
     ],
     "code": [
@@ -1080,6 +1205,28 @@ window.PROBLEMS = [
       {
         "indent": 0,
         "text": "}"
+      }
+    ],
+    "blocks": [
+      {
+        "from": 0,
+        "to": 1,
+        "code": "        String example = sc.nextLine();\n        String[] str = example.split(\"-\");"
+      },
+      {
+        "from": 2,
+        "to": 6,
+        "code": "        for (int i = 0; i < str.length; i++) {\n            int temp = mySum(str[i]);\n            if (i == 0)\n                answer = answer + temp; // 제일 앞에 것만 더하기\n            else\n                answer = answer - temp; // 뒤는 더한 값들을 빼기\n        }"
+      },
+      {
+        "from": 7,
+        "to": 7,
+        "code": "        System.out.println(answer);"
+      },
+      {
+        "from": 8,
+        "to": 15,
+        "code": "    static int mySum(String a) { // 나눠진 그룹의 더하기 연산 수행 함수\n        int sum = 0;\n        String temp[] = a.split(\"[+]\");\n        for (int i = 0; i < temp.length; i++) {\n            sum += Integer.parseInt(temp[i]);\n        }\n        return sum;\n    }"
       }
     ],
     "code": [
@@ -1297,6 +1444,43 @@ window.PROBLEMS = [
       {
         "indent": 0,
         "text": "}"
+      }
+    ],
+    "blocks": [
+      {
+        "from": 0,
+        "to": 1,
+        "code": "        N = scan.nextInt();        // 도시의 수\n        M = scan.nextInt();        // 도로의 수\n        K = scan.nextInt();        // 목표 거리\n        X = scan.nextInt();        // 시작 도시\n        A = new ArrayList[N + 1];\n        answer = new ArrayList<>();"
+      },
+      {
+        "from": 2,
+        "to": 4,
+        "code": "        for (int i = 1; i <= N; i++) {\n            A[i] = new ArrayList<Integer>();\n        }"
+      },
+      {
+        "from": 5,
+        "to": 7,
+        "code": "        for (int i = 0; i < M; i++) {\n            int S = scan.nextInt();\n            int E = scan.nextInt();\n            A[S].add(E);\n        }"
+      },
+      {
+        "from": 8,
+        "to": 9,
+        "code": "        visited = new int[N + 1];  // 방문 배열 초기화\n        for (int i = 0; i <= N; i++) {\n            visited[i] = -1;\n        }\n        BFS(X);"
+      },
+      {
+        "from": 10,
+        "to": 12,
+        "code": "        for (int i = 0; i <= N; i++) {\n            if (visited[i] == K) {\n                answer.add(i);\n            }\n        }"
+      },
+      {
+        "from": 13,
+        "to": 13,
+        "code": "        if (answer.isEmpty()) {\n            System.out.println(\"-1\");\n        } else {\n            Collections.sort(answer);\n            for (int temp : answer) {\n                System.out.println(temp);\n            }\n        }"
+      },
+      {
+        "from": 14,
+        "to": 23,
+        "code": "    private static void BFS(int node) {\n        Queue<Integer> queue = new LinkedList<Integer>();\n        queue.add(node);\n        visited[node]++;\n        while (!queue.isEmpty()) {\n            int now_node = queue.poll();\n            for (int i : A[now_node]) {\n                if (visited[i] == -1) {\n                    visited[i] = visited[now_node] + 1;\n                    queue.add(i);\n                }\n            }\n        }\n    }"
       }
     ],
     "code": [
@@ -1531,6 +1715,38 @@ window.PROBLEMS = [
       {
         "indent": 0,
         "text": "}"
+      }
+    ],
+    "blocks": [
+      {
+        "from": 0,
+        "to": 1,
+        "code": "        int N = sc.nextInt();\n        int M = sc.nextInt();\n        parent = new int[N + 1];"
+      },
+      {
+        "from": 2,
+        "to": 4,
+        "code": "        // 대표 노드 자신으로 초기화\n        for (int i = 0; i <= N; i++) {\n            parent[i] = i;\n        }"
+      },
+      {
+        "from": 5,
+        "to": 8,
+        "code": "        for (int i = 0; i < M; i++) {\n            int question = sc.nextInt();\n            int a = sc.nextInt();\n            int b = sc.nextInt();\n            // 집합 합치기\n            if (question == 0) {\n                union(a, b);\n            } else {\n                if (checkSame(a, b)) {\n                    System.out.println(\"yes\");\n                } else {\n                    System.out.println(\"no\");\n                }\n            }\n        }"
+      },
+      {
+        "from": 9,
+        "to": 13,
+        "code": "    // union 연산: 바로 연결이 아닌 대표 노드끼리 연결하여 줌\n    public static void union(int a, int b) {\n        a = find(a);\n        b = find(b);\n        if (a != b) {\n            parent[b] = a;\n        }\n    }"
+      },
+      {
+        "from": 14,
+        "to": 18,
+        "code": "    // find 연산\n    public static int find(int a) {\n        if (parent[a] == a)\n            return a;\n        else\n            return parent[a] = find(parent[a]);\n    }"
+      },
+      {
+        "from": 19,
+        "to": 24,
+        "code": "    // 두 원소가 같은 집합인지 확인\n    public static boolean checkSame(int a, int b) {\n        a = find(a);\n        b = find(b);\n        if (a == b) {\n            return true;\n        }\n        return false;\n    }"
       }
     ],
     "code": [
@@ -1768,6 +1984,28 @@ window.PROBLEMS = [
         "text": "}"
       }
     ],
+    "blocks": [
+      {
+        "from": 0,
+        "to": 2,
+        "code": "        int N = sc.nextInt();\n        int M = sc.nextInt();\n        ArrayList<ArrayList<Integer>> A = new ArrayList<>();\n        for (int i = 0; i <= N; i++) {\n            A.add(new ArrayList<>());\n        }\n        int[] indegree = new int[N + 1]; // 진입 차수 배열"
+      },
+      {
+        "from": 3,
+        "to": 6,
+        "code": "        for (int i = 0; i < M; i++) {\n            int S = sc.nextInt();\n            int E = sc.nextInt();\n            A.get(S).add(E);\n            indegree[E]++; // 진입차수 배열 데이터 저장하기\n        }"
+      },
+      {
+        "from": 7,
+        "to": 11,
+        "code": "        // 위상 정렬 수행\n        Queue<Integer> queue = new LinkedList<>();\n        for (int i = 1; i <= N; i++) {\n            if (indegree[i] == 0) {\n                queue.offer(i);\n            }\n        }"
+      },
+      {
+        "from": 12,
+        "to": 21,
+        "code": "        while (!queue.isEmpty()) {\n            int now = queue.poll();\n            System.out.print(now + \" \");\n            for (int next : A.get(now)) {\n                indegree[next]--;\n                if (indegree[next] == 0) {\n                    queue.offer(next);\n                }\n            }\n        }"
+      }
+    ],
     "code": [
       {
         "type": "code",
@@ -1991,6 +2229,43 @@ window.PROBLEMS = [
       {
         "indent": 0,
         "text": "}"
+      }
+    ],
+    "blocks": [
+      {
+        "from": 0,
+        "to": 2,
+        "code": "        int N = sc.nextInt(); // 노드(정점)의 수\n        int M = sc.nextInt(); // 간선의 수\n        queue = new PriorityQueue<>();\n        parent = new int[N + 1];\n        // 부모 배열 초기화 (1 ~ N까지)\n        for (int i = 1; i <= N; i++) {\n            parent[i] = i; // 처음에는 자기 자신이 대표 노드\n        }"
+      },
+      {
+        "from": 3,
+        "to": 6,
+        "code": "        for (int i = 0; i < M; i++) {\n            // 간선 정보 입력 후 우선순위 큐에 저장 (자동으로 가중치 오름차순 정렬)\n            int s = sc.nextInt(); // 시작 정점\n            int e = sc.nextInt(); // 끝 정점\n            int v = sc.nextInt(); // 가중치\n            queue.add(new pEdge(s, e, v));\n        }"
+      },
+      {
+        "from": 7,
+        "to": 12,
+        "code": "        int useEdge = 0; // 사용한 간선의 수\n        int result = 0;  // 최소 신장 트리의 총 가중치\n        // 사용한 간선 수가 (노드 수 - 1)이 될 때까지 반복\n        // (MST는 항상 정점-1개의 간선을 사용)\n        while (useEdge < N - 1 && !queue.isEmpty()) {\n            pEdge now = queue.poll(); // 가장 가중치가 작은 간선 꺼내기\n            // 두 정점의 대표 노드가 다르면 -> 사이클이 생기지 않음\n            if (find(now.s) != find(now.e)) {\n                union(now.s, now.e);\n                result += now.v;\n                useEdge++;\n            }\n        }"
+      },
+      {
+        "from": 13,
+        "to": 13,
+        "code": "        System.out.println(result);"
+      },
+      {
+        "from": 14,
+        "to": 18,
+        "code": "    // union 연산 : 두 원소가 속한 집합을 합치는 연산\n    public static void union(int a, int b) {\n        a = find(a);\n        b = find(b);\n        if (a != b) {\n            parent[b] = a;\n        }\n    }"
+      },
+      {
+        "from": 19,
+        "to": 23,
+        "code": "    // find 연산 : a의 대표(루트) 노드를 찾는 연산 (경로 압축 적용)\n    public static int find(int a) {\n        if (a == parent[a]) {\n            return a;\n        } else {\n            return parent[a] = find(parent[a]);\n        }\n    }"
+      },
+      {
+        "from": 24,
+        "to": 27,
+        "code": "// 간선 정보를 저장하기 위한 클래스\n// s: 시작 정점, e: 끝 정점, v: 가중치\nclass pEdge implements Comparable<pEdge> {\n    int s;\n    int e;\n    int v;\n\n    pEdge(int s, int e, int v) {\n        this.s = s;\n        this.e = e;\n        this.v = v;\n    }\n\n    // 가중치 오름차순이 되도록 정렬 기준 설정\n    @Override\n    public int compareTo(pEdge o) {\n        // this.v - o.v 는 오버플로우 가능성이 있어서 Integer.compare 권장\n        return Integer.compare(this.v, o.v);\n    }\n}"
       }
     ],
     "code": [
@@ -2287,6 +2562,43 @@ window.PROBLEMS = [
       {
         "indent": 0,
         "text": "}"
+      }
+    ],
+    "blocks": [
+      {
+        "from": 0,
+        "to": 3,
+        "code": "    static ArrayList<Integer>[] tree;\n    static int[] depth;\n    static int[] parent;\n    static boolean[] visited;"
+      },
+      {
+        "from": 4,
+        "to": 6,
+        "code": "        tree = new ArrayList[N + 1];\n        for (int i = 1; i <= N; i++) {\n            tree[i] = new ArrayList<Integer>();\n        }"
+      },
+      {
+        "from": 7,
+        "to": 9,
+        "code": "        for (int i = 0; i < N - 1; i++) { // 인접 리스트에 그래프 데이터 저장\n            int s = sc.nextInt();\n            int e = sc.nextInt();\n            tree[s].add(e);\n            tree[e].add(s);\n        }"
+      },
+      {
+        "from": 10,
+        "to": 11,
+        "code": "        depth = new int[N + 1];\n        parent = new int[N + 1];\n        visited = new boolean[N + 1];\n        BFS(1); // depth를 BFS를 통하여 구하기"
+      },
+      {
+        "from": 12,
+        "to": 15,
+        "code": "        int M = sc.nextInt(); // 질의의 수\n        for (int i = 0; i < M; i++) { // 공통 조상을 구할 두 노드\n            int a = sc.nextInt();\n            int b = sc.nextInt();\n            int LCA = executeLCA(a, b);\n            System.out.println(LCA);\n        }"
+      },
+      {
+        "from": 16,
+        "to": 22,
+        "code": "    static int executeLCA(int a, int b) {\n        if (depth[a] < depth[b]) {\n            int temp = a;\n            a = b;\n            b = temp;\n        }\n        while (depth[a] != depth[b]) {\n            a = parent[a];\n        }\n        while (a != b) {\n            a = parent[a];\n            b = parent[b];\n        }\n        return a;\n    }"
+      },
+      {
+        "from": 23,
+        "to": 38,
+        "code": "    private static void BFS(int node) {\n        Queue<Integer> queue = new LinkedList<Integer>();\n        queue.add(node);\n        visited[node] = true;\n        int level = 1;\n        int now_size = 1;\n        int count = 0;\n        while (!queue.isEmpty()) {\n            int now_node = queue.poll();\n            for (int next : tree[now_node]) {\n                if (!visited[next]) {\n                    visited[next] = true;\n                    queue.add(next);\n                    parent[next] = now_node;\n                    depth[next] = level;\n                }\n            }\n            count++;\n            if (count == now_size) {\n                count = 0;\n                now_size = queue.size();\n                level++;\n            }\n        }\n    }"
       }
     ],
     "code": [
