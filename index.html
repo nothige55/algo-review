@@ -54,6 +54,11 @@ main.wide{max-width:1400px}
 .pblock:hover,.pblock:focus-within{border-left-color:var(--accent);background:var(--accent-bg)}
 .pblock .ph{display:none;position:absolute;right:4px;top:2px;border:1px solid var(--line);border-radius:999px;padding:0 6px;font-size:11px;line-height:16px;color:var(--muted);background:#fff;cursor:help}
 .pblock:hover .ph,.pblock:focus-within .ph{display:block;border-color:var(--accent);color:var(--accent)}
+.srow{border-bottom:1px solid var(--line);border-left:3px solid transparent;padding:8px 0 8px 6px;outline:none}
+.srow:hover,.srow:focus-within{border-left-color:var(--accent);background:var(--accent-bg)}
+.srow .sn{margin:6px 0;font-size:14px;line-height:1.6}.srow .sn code{background:#eef0f3;border-radius:4px;padding:0 4px;font-size:13px}
+.srow .ro{min-width:0}.srow .CodeMirror{height:auto;font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:transparent}
+@media(min-width:1000px){.srow{display:grid;grid-template-columns:60% minmax(0,1fr);gap:16px;align-items:start}}
 .pline .n{flex:none;width:2.2em;text-align:right;margin-right:10px;color:var(--muted);user-select:none}
 @media(min-width:1000px){
   .cwrap.two{display:grid;grid-template-columns:clamp(280px,34%,420px) minmax(0,1fr);gap:16px;align-items:start}
@@ -145,6 +150,7 @@ details.sub pre{margin:0 0 8px;padding:8px 10px;background:#fff;border:1px solid
 <script src="data.js"></script>
 <script src="judge.js"></script>
 <script src="concepts.js"></script>
+<script src="notes.js"></script>
 <script>
 /* ============ 순수 함수 (채점) ============ */
 // shortcut: 문자열 리터럴 안의 // 도 주석으로 지움, 문제되면 토크나이저로 교체
@@ -206,7 +212,7 @@ function clearAns(k){delete pend[k];delete S.answers[k];save();refreshUI();}
 const isOk=v=>v==='ok'||v==='self-ok';
 const isNg=v=>v==='ng'||v==='self-ng';
 const STATUS={ok:['정답','ok'],'self-ok':['맞음(자기 채점)','ok'],ng:['오답','ng'],'self-ng':['틀림(자기 채점)','ng']};
-const TABL={concept:'개념',summary:'문제',write:'슈도코드 보며 작성',blank:'빈칸 채우기'};
+const TABL={concept:'개념',summary:'문제',write:'슈도코드 보며 작성',blank:'빈칸 채우기',study:'코드 해석'};
 const fmtAt=t=>new Date(t).toLocaleString('ko-KR');
 
 /* ============ 문항 키 · 내보내기 · 불러오기 ============ */
@@ -486,12 +492,12 @@ function viewProblem(id,tab){
   const i=P().findIndex(p=>p.id===id),p=P()[i];
   if(!p)return null;
   const prev=P()[i-1],next=P()[i+1];
-  const tabs=(C().length?[['concept','개념']]:[]).concat([['summary','문제'],['write','슈도코드 보며 작성'],['blank','빈칸 채우기']]);
+  const tabs=(C().length?[['concept','개념']]:[]).concat([['summary','문제'],['write','슈도코드 보며 작성'],['blank','빈칸 채우기']]).concat(hasNotes(p)?[['study','코드 해석']]:[]);
   if(tab==='code')tab='blank';
   if(!tab)tab=S.tab[id];
   if(!tabs.some(t=>t[0]===tab))tab=tabs[0][0];
   S.tab[id]=tab;S.last={pid:id,tab};S.lastSeen[id]=new Date().toISOString();save();
-  const body=tab==='write'?viewWrite(p):tab==='blank'?viewBlank(p):tab==='concept'?viewConceptTab(p):viewSummary(p);
+  const body=tab==='study'?viewStudy(p):tab==='write'?viewWrite(p):tab==='blank'?viewBlank(p):tab==='concept'?viewConceptTab(p):viewSummary(p);
   const nb=blanksOf(p).length,c1=h('span',{class:'tag'}),c2=h('span',{class:'tag'});
   const paintChips=()=>{
     const bo=blankDone(p),w=STATUS[ans(p.id+':write').res];
@@ -508,6 +514,20 @@ function viewProblem(id,tab){
     h('div',{class:'pn'},
       prev?h('a',{href:'#/p/'+prev.id+'/'+tab},'← '+prev.no+' '+prev.title):h('span'),
       next?h('a',{href:'#/p/'+next.id+'/'+tab},next.no+' '+next.title+' →'):h('span'))),id,null);
+}
+const hasNotes=p=>!!(window.NOTES&&Array.isArray(NOTES[p.id])&&NOTES[p.id].length);
+// 해석 문장의 `식별자`를 <code> 텍스트 노드로 (innerHTML 안 씀)
+const noteKids=t=>String(t).split('`').map((x,i)=>i%2?h('code',null,x):x);
+function viewStudy(p){
+  let ln=1;
+  const rows=NOTES[p.id].map(sg=>{
+    const host=h('div',{class:'ro'}),text=String(sg.code),first=ln;ln+=text.split('\n').length;
+    mounts.push(()=>{if(!window.CodeMirror){host.append(h('pre',null,text));return;}
+      CodeMirror(host,Object.assign({},cmBase,{value:text,readOnly:true,lineNumbers:true,lineWrapping:true,firstLineNumber:first}));});
+    return sg.note?h('div',{class:'srow',tabindex:'0'},host,h('div',{class:'sn'},noteKids(sg.note))):h('div',{class:'srow'},host);
+  });
+  return h('div',null,h('p',{class:'muted small',style:'margin-top:0'},'모범 코드를 구간별 해석과 함께 읽으며 복습하세요.'),
+    h('div',{style:'border-top:1px solid var(--line)'},rows));
 }
 function viewConceptTab(p){
   const cs=conceptsOf(p.id);

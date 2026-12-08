@@ -96,7 +96,7 @@ window.METHODS = [
   },
   lastSeen: { "<pid>": "ISO 날짜" },
   last: { pid, tab } | null,                  // 마지막으로 연 문항·탭 ("이어서 하기")
-  tab: { "<pid>": "concept|summary|write|blank" }  // 문항별 마지막 탭
+  tab: { "<pid>": "concept|summary|write|blank|study" }  // 문항별 마지막 탭
 }
 ```
 - 편집기는 `draft ?? code ?? 기본값`(빈칸은 들여쓰기만, 전체 작성은 뼈대)으로 복원한다. draft는 입력 후 약 400ms 뒤 저장한다.
