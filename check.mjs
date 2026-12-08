@@ -8,6 +8,8 @@ const ctx = { window: {} };
 vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(path.join(dir, "data.js"), "utf8"), ctx);
 const P = ctx.window.PROBLEMS;
+let NOTES = null;
+try { vm.runInContext(fs.readFileSync(path.join(dir, "notes.js"), "utf8"), ctx); NOTES = ctx.window.NOTES; } catch (e) {}
 
 const norm = (s) => s.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/[^\n]*/g, "").replace(/\s+/g, "");
 const TOPICS = ["DFS", "백트래킹", "BFS", "그리디", "그래프 표현(BFS)", "유니온 파인드", "위상 정렬", "최소 신장 트리", "최소 공통 조상"];
@@ -15,6 +17,7 @@ let fail = 0;
 const err = (id, m) => { console.log(`  [FAIL] ${id}: ${m}`); fail++; };
 
 if (!Array.isArray(P)) { console.log("window.PROBLEMS 없음"); process.exit(1); }
+if (!NOTES) err("-", "notes.js 없음");
 if (P.length !== 11) err("-", `문항 수 ${P.length} != 11`);
 
 for (const p of P) {
@@ -69,6 +72,14 @@ for (const p of P) {
       else if (!full.includes(b.code)) err(p.id, `blocks code가 모범 코드의 부분 문자열이 아님 (${b.from}-${b.to})`);
     }
     if (next !== p.pseudo.length) err(p.id, `blocks가 pseudo를 다 덮지 못함 (${next}/${p.pseudo.length})`);
+  }
+  if (NOTES) {
+    const ns = NOTES[p.id];
+    if (!Array.isArray(ns) || !ns.length) err(p.id, "NOTES 없음/비어 있음");
+    else {
+      if (ns.some((x) => !x || typeof x.code !== "string" || !x.code.trim() || x.code.startsWith("\n") || typeof x.note !== "string")) err(p.id, "NOTES code는 \\n으로 시작하지 않는 비어있지 않은 문자열, note는 문자열(빈 문자열 허용)");
+      else if (ns.map((x) => x.code).join("\n") !== full.replace(/\n+$/, "")) err(p.id, "NOTES code 이어붙인 결과가 모범 코드와 다름");
+    }
   }
   const o = (full.match(/\{/g) || []).length, c = (full.match(/\}/g) || []).length;
   if (o !== c) err(p.id, `중괄호 불일치 { ${o} / } ${c}`);
